@@ -1,0 +1,1595 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생명의 진화</title>
+<style>:root{
+  --bg:#0C1712; --panel:#11211A; --surface:#1A3A2D; --paper:#E8F5E9; --mint:#95D5B2; --green:#52B788; --yellow:#FFD166; --yellow2:#E0B24A;
+  --muted:#8FAE9F; --faint:#4F6E60; --line:rgba(149,213,178,.12); --line2:rgba(149,213,178,.24);
+  --sans:"Pretendard","SUIT","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif; --mono:"D2Coding","JetBrains Mono","Consolas","SF Mono","Menlo",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+html,body{height:100%;background:var(--bg);color:var(--paper);font-family:var(--sans);-webkit-text-size-adjust:100%;text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
+body{background:radial-gradient(ellipse at 15% 0%,#13241C 0%,#0C1712 55%,#08110D 100%);overflow:hidden}
+button{font-family:inherit;color:inherit;cursor:pointer;background:none;border:0}
+input{font-family:inherit;color:inherit}
+canvas{image-rendering:pixelated}
+[hidden]{display:none!important}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+#app{position:relative;height:100vh;overflow:hidden}
+@supports(height:100dvh){#app{height:100dvh}}
+.screen{position:absolute;inset:0;display:none;opacity:0;transition:opacity .5s}
+.screen.on{display:flex;opacity:1}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+.btn-primary{position:relative;display:inline-flex;white-space:nowrap;flex-shrink:0;align-items:center;gap:8px;min-height:46px;padding:0 22px;background:var(--yellow);color:#0C1712;font-weight:700;font-size:16px}
+.btn-primary:hover{background:#FFDC8A}.btn-primary:active{background:var(--yellow2)}
+.btn-primary .arr{transition:transform .2s}.btn-primary:hover .arr{transform:translateX(4px)}
+.btn-sub{min-height:38px;padding:0 13px;border:1px solid var(--line2);font-size:13.5px;white-space:nowrap}
+.btn-sub:hover{border-color:var(--mint);background:rgba(149,213,178,.06)}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line)}
+.pt{font-size:13px;font-weight:600;color:var(--muted);padding:10px 12px 8px}
+.sq{display:inline-block;width:10px;height:10px;flex:none}
+.evcat{display:inline-block;font-size:11.5px;line-height:1.5;color:var(--mint);border:1px solid var(--line2);padding:0 6px;white-space:nowrap;font-style:normal}
+
+/* ① 첫 화면 */
+#scr-start{align-items:center;justify-content:center}
+#start-deco{position:absolute;inset:0;width:100%;height:100%}
+.start-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:34px}
+.start-title{font-size:clamp(50px,10vw,120px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+
+/* ② 종 선택 */
+#scr-species{overflow-y:auto}
+#scr-species.on{display:block}
+.sp-wrap{min-height:100%;max-width:820px;margin:0 auto;padding:clamp(18px,4.5vh,48px) 20px 28px;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.6vh,36px)}
+.sp-title{font-size:clamp(21px,3.2vw,32px);font-weight:700;letter-spacing:-.02em;text-align:center}
+.sp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2.8vh,28px) 12px}
+.app{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px}
+.app-ic{width:clamp(64px,13vw,108px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line2);transition:border-color .15s,background .15s,transform .15s}
+.app-ic canvas{max-width:72%;max-height:72%}
+.app:hover .app-ic,.app:focus-visible .app-ic{border-color:var(--yellow);background:var(--surface);transform:translateY(-3px)}
+.app-nm{font-size:clamp(12px,1.9vw,15.5px);font-weight:600;white-space:nowrap}
+.sp-set{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px;padding:16px 24px 10px}
+.set{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+.set label{font-size:14px;color:var(--muted)}
+.set-num{width:74px;font-size:22px;font-weight:700;text-align:right;background:transparent;border:0;border-bottom:1px solid var(--line2);padding:3px 4px}
+.set-num:hover,.set-num:focus{border-bottom-color:var(--yellow);outline:none;background:rgba(255,209,102,.06)}
+.set-bar{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer;--p:30%}
+.set-bar::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--yellow) var(--p),rgba(149,213,178,.22) var(--p))}
+.set-bar::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:22px;margin-top:-8.5px;background:var(--paper);border:0}
+.set-bar::-moz-range-track{height:5px;background:linear-gradient(to right,var(--yellow) var(--p),rgba(149,213,178,.22) var(--p))}
+.set-bar::-moz-range-thumb{width:12px;height:22px;background:var(--paper);border:0}
+.set-bar:hover::-webkit-slider-thumb{background:var(--yellow)}
+.set-msg{grid-column:1/-1;font-size:12.5px;color:var(--yellow);min-height:17px}
+
+/* ③ 시드 화면 */
+#scr-seed{align-items:center;justify-content:center;padding:16px}
+.seedbox{width:min(460px,100%);border-color:var(--line2);border-top:2px solid var(--yellow);padding:24px 26px 22px}
+.seed-sp{display:flex;align-items:center;gap:16px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.seed-name{font-size:20px;font-weight:700}.seed-set{font-size:13.5px;color:var(--muted);margin-top:3px}
+.seedbox h2{font-size:17px;font-weight:600;margin-bottom:16px}
+.seedrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:22px}
+.seedrow label{font-size:15px;color:var(--muted)}
+.seedrow input{flex:1;min-width:0;background:transparent;border:0;font-family:var(--mono);font-size:16px;letter-spacing:.06em;padding:8px 0;outline:none}
+.seedrow:focus-within{border-bottom-color:var(--yellow)}
+.seedrow input::placeholder{color:rgba(149,213,178,.45);letter-spacing:0;font-family:var(--sans);font-size:14px}
+.seed-act{display:flex;justify-content:space-between;align-items:center}
+#blackout{position:fixed;inset:0;background:#050A08;opacity:0;pointer-events:none;transition:opacity .5s;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#blackout.on{opacity:1;pointer-events:auto}
+.bo-line{display:flex;align-items:center;gap:14px;opacity:0;transition:opacity .3s}.bo-line.on{opacity:1}
+.bo-lab{font-size:15px;color:var(--muted)}.bo-slots{display:flex;gap:8px}
+.bo-slot{width:30px;height:42px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:26px;color:var(--faint);border-bottom:1px solid var(--line2)}
+.bo-slot.fix{color:var(--paper);border-bottom-color:var(--yellow)}
+.bo-note{font-size:13.5px;color:var(--muted);opacity:0;transition:opacity .4s;text-align:center;padding:0 16px}.bo-note.on{opacity:1}
+
+/* ④ 진행 화면 */
+#scr-play{flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ph{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px 14px 4px;flex:none}
+.ph-title{font-weight:700;font-size:16px}
+.ph-seed{font-size:12.5px;color:var(--muted);padding:2px 0;text-align:left}
+.copied::after{content:"  복사됨";color:var(--mint)}
+.ph-mid{text-align:center}
+.ph-time{font-size:clamp(24px,2.8vw,36px);font-weight:700;line-height:1.15;min-width:9ch}
+.ph-sub{font-size:13.5px;color:var(--muted);margin-top:1px}
+.ph-ctrl{display:flex;justify-content:flex-end;gap:6px}
+.pg{flex:1;min-height:0;display:grid;grid-template-columns:264px minmax(0,1fr) 296px;gap:10px;padding:8px 14px 14px}
+.mid{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.stage{flex:1;min-height:0;overflow:hidden}
+#world{display:block}
+.strip{flex:none;height:74px;padding:0}
+#strip{display:block;height:72px;width:100%;image-rendering:auto}
+.strip-lab{position:absolute;left:14px;top:14px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:1px}
+.strip-lab b{color:var(--paper);font-size:19px}
+.evbar{position:absolute;left:10px;top:10px;max-width:min(470px,calc(100% - 20px));display:flex;gap:10px;align-items:flex-start;background:rgba(12,23,18,.9);border:1px solid var(--line2);border-left:3px solid var(--yellow);padding:10px 14px 11px 11px;animation:pop .3s}
+.evbar b{font-size:16px}.evbar p{font-size:13.5px;line-height:1.55;color:#C9DDD0;margin-top:2px}
+.evbar .evcat{margin-top:2px}
+.paused{position:absolute;right:10px;bottom:8px;font-size:13px;background:rgba(12,23,18,.85);padding:4px 9px}
+.tabs{display:none}
+.feed,.vars{display:flex;flex-direction:column;min-height:0}
+.feed-list,.vars-list{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+.feed-list{padding:0 12px 10px}
+.fi{padding:8px 0 9px;border-top:1px solid var(--line);font-size:14px;line-height:1.55;color:#C9DDD0;animation:fin .5s}
+.fi.major{color:var(--paper);font-weight:600}
+.fh{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.ft{font-size:12px;color:var(--muted);font-weight:400;white-space:nowrap}
+@keyframes fin{from{background:rgba(149,213,178,.14)}to{background:transparent}}
+.vars-list{padding:0 6px 8px}
+.vl{padding:2px 6px 7px;border-top:1px solid var(--line)}
+.vl.on{background:rgba(149,213,178,.055)}
+.vh{display:flex;justify-content:space-between;align-items:center;width:100%;padding:6px 0 4px;font-size:14px;font-weight:700;text-align:left}
+.vh em{font-style:normal;font-weight:400;font-size:11.5px;color:var(--mint);visibility:hidden}
+.vl.on .vh em{visibility:visible}
+.vh:hover{color:var(--yellow)}
+.vr{display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;font-size:13px;line-height:1.4;padding:1px 0 5px}
+.vr .vn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr b{font-size:13.5px}
+.vb{grid-column:1/-1;position:relative;height:5px;background:rgba(149,213,178,.1);margin-top:3px}
+.vb i{position:absolute;left:0;top:0;bottom:0;transition:width .18s linear}
+.vb u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--paper);opacity:.75}
+.vr.gone{color:var(--faint)}.vr.gone .sq{opacity:.35}.vr.gone b{font-family:var(--sans);font-weight:400;font-size:12.5px}
+
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,12,9,.5);z-index:40;padding:14px}
+.box{position:relative;width:min(560px,100%);max-height:calc(100% - 8px);overflow-y:auto;background:#152C22;border:1px solid var(--line2);border-top:3px solid var(--yellow);padding:18px 22px 18px;animation:pop .25s}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.box .head{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.m-title{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.4;margin-bottom:8px}
+.m-body{font-size:15.5px;line-height:1.7;color:#DCECE0}
+.m-fig:empty{display:none}.m-fig{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.m-foot{display:flex;justify-content:flex-end;margin-top:16px}
+.fg{background:rgba(8,17,13,.55);padding:10px 12px 11px}
+.fg-h{font-size:12.5px;color:var(--muted);margin-bottom:7px}
+.fg-r{display:grid;grid-template-columns:minmax(0,11.5em) 1fr 3.2em 3.6em;gap:8px;align-items:center;font-size:13.5px;padding:3px 0}
+.fg-r b{text-align:right}.fg-r small{color:var(--muted);font-size:12px;text-align:right}
+.fg-b{height:12px;background:rgba(149,213,178,.1)}.fg-b i{display:block;height:100%}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1.35}
+.fg-s{display:grid;grid-template-columns:4em 1fr;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.fg-k{display:flex;gap:2px;height:22px}.fg-k i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#0C1712;overflow:hidden}
+.fg-l{display:flex;flex-wrap:wrap;gap:4px 14px;margin:7px 0 0 calc(4em * 13 / 16 + 12px)}
+.lf{display:block;width:100%;height:auto}.lf-t{font-size:12px;fill:#B9D2C3;font-family:var(--sans)}
+.fg-new{display:flex;gap:28px;background:rgba(8,17,13,.55);padding:14px 18px}
+.fg-new>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
+.intro-pics{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.intro-name{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.intro-sci{font-style:italic;color:var(--muted);font-size:13.5px;margin:3px 0 12px}
+.ending{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:35;background:rgba(12,23,18,.93);border:1px solid var(--line2);padding:20px 34px;cursor:pointer;font-size:clamp(19px,2.4vw,26px);font-weight:700;text-align:center}
+
+/* ⑤ 결과 화면 */
+#scr-result{overflow-y:auto}#scr-result.on{display:block}
+.res-wrap{max-width:1160px;margin:0 auto;padding:22px 18px 44px;display:flex;flex-direction:column;gap:12px}
+.res-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.res-name{font-size:clamp(27px,3.4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.res-sub{color:var(--muted);font-size:15px;margin-top:4px}
+.res-seed{margin-left:auto;font-size:13.5px;color:var(--muted);border:1px solid var(--line2);padding:8px 12px}
+.inner{padding:2px 14px 14px}
+.res-two{display:grid;grid-template-columns:1.05fr 1fr;gap:12px}
+.sum{font-size:15.5px;line-height:1.75;margin-bottom:9px}
+.rec{width:100%;border-collapse:collapse;font-size:14.5px}
+.rec th{width:9.4em;text-align:left;font-weight:500;color:var(--muted);font-size:13.5px;padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top;white-space:nowrap}
+.rec td{padding:8px 0;border-top:1px solid var(--line);line-height:1.5}
+.rec tr:first-child th,.rec tr:first-child td{border-top:0}
+.ri{display:flex;gap:8px;padding:2px 0}.ri .sq{margin-top:6px}.ri b{font-weight:600}.ri small{display:block;font-size:13px;color:var(--muted)}.dim{color:var(--faint)}
+.scenes .inner{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.sc-cap{font-size:14px;color:var(--yellow);font-weight:600;margin-bottom:9px}
+.scene h3{font-size:17px;line-height:1.45;margin:3px 0 5px}.scene p{font-size:14.5px;line-height:1.7;color:#DCECE0}
+.chart{position:relative;margin:2px 0 8px}.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.ax{font-size:11.5px;fill:var(--muted);font-family:var(--sans)}.mkn{fill:var(--paper);font-weight:700}
+.tip{position:absolute;z-index:5;background:#0B1612;border:1px solid var(--line2);padding:7px 10px;font-size:13px;line-height:1.6;pointer-events:none;white-space:nowrap}
+.tip .tr{display:flex;gap:7px;align-items:center}.tip .tr b{margin-left:auto;padding-left:10px}
+.ei{display:grid;grid-template-columns:1.6em 6.4em 6.6em 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5;color:#C9DDD0}
+.ei.big{color:var(--paper);font-weight:600}.ei .en{text-align:center;font-size:13px}.ei .evcat{justify-self:start;font-weight:400}
+.hl{padding:16px 0 18px;border-top:1px solid var(--line)}.hl:first-child{border-top:0;padding-top:2px}
+.hl h3{font-size:19px;font-weight:700;margin-bottom:6px}
+.vcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.vc{background:rgba(8,17,13,.45);padding:13px 15px 14px}
+.vc-h{display:flex;align-items:center;gap:8px}.vc h4{font-size:16px;line-height:1.35}
+.fate{margin-left:auto;font-size:12px;padding:1px 7px;border:1px solid var(--line2);white-space:nowrap;color:#C9DDD0}
+.f-u{border-color:var(--green);color:#9BE3BF}.f-x{color:#F2A58C;border-color:rgba(232,104,58,.6)}.f-n{color:#FFD88A;border-color:rgba(255,209,102,.6)}
+.vc-p{font-size:13.5px;color:var(--muted);margin:5px 0 8px}
+.vc-s{font-size:14.5px;line-height:1.7}.vc-n{font-size:13.5px;line-height:1.65;color:var(--muted);margin-top:9px}
+.vc-e{margin-top:10px;font-size:13.5px;line-height:1.6}.vc-e dt{color:var(--mint);font-weight:600;margin-bottom:1px}.vc-e dd{margin-bottom:5px;color:#C9DDD0}.vc-e b{font-weight:600;color:var(--paper)}.vc-e b::after{content:"."}.vc-e small{color:var(--muted);font-size:12.5px;margin-left:5px}
+.tl-top{display:flex;flex-wrap:wrap;gap:8px 30px;padding-bottom:12px}.tl-top div{display:flex;align-items:baseline;gap:7px;font-size:14px;color:#C9DDD0}.tl-top b{font-size:22px;color:var(--paper)}
+.tl-sp{border-top:1px solid var(--line);padding:9px 0}.tl-sp h4{font-size:14.5px;margin-bottom:3px}
+.tl-r{display:grid;grid-template-columns:7.5em 1fr;gap:1px 10px;align-items:baseline;font-size:14px;padding:4px 0}
+.tl-r button{color:var(--mint);text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:26px;font-size:14px}.tl-r small{grid-column:2;color:var(--muted);font-size:13px;line-height:1.5}
+.res-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:1080px) and (min-width:761px){.pg{grid-template-columns:210px minmax(0,1fr) 250px}}
+
+/* 휴대폰 */
+@media (max-width:760px){
+  .sp-wrap{padding:20px 12px 18px;gap:20px}.sp-grid{gap:16px 2px}.app{gap:7px;padding:0}.sp-set{grid-template-columns:1fr;padding:12px 16px 4px;gap:2px}
+  .ph{grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px 2px}.ph-mid{text-align:right}.ph-title{font-size:14.5px}.ph-time{font-size:22px;min-width:0}.ph-sub{font-size:12.5px}
+  .ph-ctrl{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.ph-ctrl .btn-sub{min-height:40px;padding:0 2px;font-size:13px}
+  .pg{display:flex;flex-direction:column;gap:6px;padding:6px 8px 8px}
+  .mid{flex:none;gap:6px}.stage{flex:none;height:38vh}.strip{height:56px}#strip{height:54px}
+  .strip-lab{left:10px;top:8px;font-size:11.5px}.strip-lab b{font-size:16px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;flex:none}.tabs button{min-height:36px;font-size:14px;color:var(--muted);border-bottom:2px solid var(--line)}.tabs button.on{color:var(--paper);border-bottom-color:var(--yellow);font-weight:600}
+  .feed,.vars{flex:1}.feed .pt,.vars .pt{display:none}.feed-list{padding-top:2px}
+  .pg[data-tab=vars] .feed,.pg[data-tab=feed] .vars{display:none}
+  .evbar{left:6px;top:6px;max-width:calc(100% - 12px);padding:7px 10px 8px 9px}.evbar b{font-size:14.5px}.evbar p{font-size:12.5px;line-height:1.45}
+  .box{padding:14px 15px 14px}.m-title{font-size:17.5px}.m-body{font-size:15px;line-height:1.65}
+  .fg-r{grid-template-columns:minmax(0,9.2em) 1fr 2.8em 3.2em;font-size:13px;gap:6px}
+  .res-wrap{padding:14px 10px 34px}.res-two,.scenes .inner{grid-template-columns:1fr}.res-seed{margin-left:0}.inner{padding:2px 12px 12px}
+  .ei{grid-template-columns:1.2em 5.6em 1fr;gap:3px 7px}.ei .et{grid-column:2/-1}
+  .ax{font-size:17px}.chart svg{overflow:visible}.vcs{grid-template-columns:1fr}.tl-r{grid-template-columns:6.5em 1fr}
+}
+@media (max-width:760px) and (max-height:600px){.stage{height:32vh}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ① 첫 화면 -->
+  <section id="scr-start" class="screen on" aria-label="첫 화면">
+    <canvas id="start-deco" aria-hidden="true"></canvas>
+    <div class="start-center">
+      <h1 class="start-title">생명의 진화</h1>
+      <button id="btn-start" class="btn-primary">시뮬레이션 시작 <span class="arr">→</span></button>
+    </div>
+  </section>
+
+  <!-- ② 종 선택 -->
+  <section id="scr-species" class="screen" aria-label="종 선택 화면">
+    <div class="sp-wrap">
+      <h2 class="sp-title">변화를 살펴볼 종을 선택하세요.</h2>
+      <div class="sp-grid" id="sp-grid"></div>
+      <div class="sp-set panel">
+        <div class="set" data-k="N">
+          <label for="in-N">처음 집단 크기 (개체 수)</label>
+          <input class="set-num mono" id="in-N" type="text" inputmode="numeric" autocomplete="off" maxlength="4">
+          <input class="set-bar" id="rg-N" type="range" aria-label="처음 집단 크기">
+          <p class="set-msg" id="msg-N" aria-live="polite"></p>
+        </div>
+        <div class="set" data-k="Y">
+          <label for="in-Y">살펴볼 기간 (년)</label>
+          <input class="set-num mono" id="in-Y" type="text" inputmode="numeric" autocomplete="off" maxlength="4">
+          <input class="set-bar" id="rg-Y" type="range" aria-label="살펴볼 기간">
+          <p class="set-msg" id="msg-Y" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 시드 화면 -->
+  <section id="scr-seed" class="screen" aria-label="시드 화면">
+    <div class="seedbox panel">
+      <div class="seed-sp"><canvas id="seed-icon"></canvas><div><div class="seed-name" id="seed-name"></div><div class="seed-set mono" id="seed-set"></div></div></div>
+      <h2>새 시뮬레이션을 생성합니다.</h2>
+      <div class="seedrow"><label for="seed-in">시드:</label><input id="seed-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="칸을 비워두면 무작위 값이 지정됩니다."></div>
+      <div class="seed-act"><button class="btn-sub" id="seed-back">종 다시 선택</button><button class="btn-primary" id="seed-go">생성하기 <span class="arr">→</span></button></div>
+    </div>
+  </section>
+
+  <!-- ④ 진행 화면 -->
+  <section id="scr-play" class="screen" aria-label="진행 화면">
+    <header class="ph">
+      <div class="ph-left">
+        <div class="ph-title" id="ph-title"></div>
+        <button class="ph-seed mono" id="ph-seed" title="눌러서 복사"></button>
+      </div>
+      <div class="ph-mid">
+        <div class="ph-time mono" id="ph-time"></div>
+        <div class="ph-sub" id="ph-sub"></div>
+      </div>
+      <div class="ph-ctrl">
+        <button id="b-pause" class="btn-sub">일시정지</button>
+        <button id="b-speed" class="btn-sub mono">×1</button>
+        <button id="b-skip" class="btn-sub">결과 보기</button>
+        <button id="b-home" class="btn-sub">처음으로</button>
+      </div>
+    </header>
+    <main class="pg" id="pg" data-tab="vars">
+      <aside class="feed panel" id="feed-panel">
+        <div class="pt">기록</div>
+        <div class="feed-list" id="feed" tabindex="0"></div>
+      </aside>
+      <div class="mid">
+        <div class="stage panel" id="stage">
+          <canvas id="world"></canvas>
+          <div class="evbar" id="evbar" hidden><span class="evcat" id="evcat"></span><div><b id="evt"></b><p id="evs"></p></div></div>
+          <div class="paused mono" id="paused" hidden>일시정지</div>
+        </div>
+        <div class="strip panel">
+          <div class="strip-lab"><span>집단 크기</span><b class="mono" id="st-n"></b></div>
+          <canvas id="strip"></canvas>
+        </div>
+      </div>
+      <div class="tabs"><button id="tab-vars" class="on">변이 비율</button><button id="tab-feed">기록</button></div>
+      <aside class="vars panel" id="vars-panel">
+        <div class="pt">변이 비율</div>
+        <div class="vars-list" id="vars"></div>
+      </aside>
+    </main>
+
+    <div class="overlay" id="intro" hidden>
+      <div class="box" role="dialog" aria-modal="true">
+        <div class="intro-pics" id="intro-pics"></div>
+        <h2 class="intro-name" id="intro-name"></h2>
+        <div class="intro-sci" id="intro-sci"></div>
+        <p class="m-body" id="intro-text"></p>
+        <div class="m-foot"><button class="btn-primary" id="intro-go">시작 <span class="arr">→</span></button></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="modal" hidden>
+      <div class="box" role="dialog" aria-modal="true" id="modal-box">
+        <div class="head"><span class="evcat" id="m-cat"></span><span class="mono" id="m-time"></span></div>
+        <h2 class="m-title" id="m-title"></h2>
+        <p class="m-body" id="m-body"></p>
+        <div class="m-fig" id="m-fig"></div>
+        <div class="m-foot"><button class="btn-primary" id="m-ok">계속 <span class="arr">→</span></button></div>
+      </div>
+    </div>
+
+    <div class="ending" id="ending" hidden><p id="end-line"></p></div>
+  </section>
+
+  <!-- ⑤ 결과 화면 -->
+  <section id="scr-result" class="screen" aria-label="결과 화면">
+    <div class="res-wrap" id="res"></div>
+  </section>
+
+  <!-- 암전 -->
+  <div id="blackout" aria-live="polite">
+    <div class="bo-line" id="bo-line"><span class="bo-lab">현재 시드:</span><div class="bo-slots" id="bo-slots"></div></div>
+    <p class="bo-note" id="bo-note">입력한 값은 시드로 쓸 수 없어서 새 시드를 정했습니다.</p>
+  </div>
+</div>
+<script>/* ===== 공통 자료: 조절 범위, 계산 값, 서식지, 천적 도트 ===== */
+const DATA = { meta: { title: '생명의 진화', version: '1.0' }, species: [], biomes: {}, predSprites: {} };
+
+/* 종 선택 화면에서 조절하는 값: [가장 작은 값, 가장 큰 값, 처음 값, 한 칸] */
+DATA.limits = { N: [30, 300, 100, 10], Y: [30, 300, 100, 10] };
+
+DATA.params = {
+  beta: .62,         // 사건에서 변이에 따라 살아남을 확률이 갈리는 정도
+  damp: .75,         // 자손을 고르게 남기게 해 사건이 없을 때의 우연한 출렁임을 줄이는 정도
+  bg: .3,            // 평소 환경이 주는 영향의 기본 크기(세대가 짧은 종은 종 자료에서 따로 정한다)
+  bgMort: .9,        // 평소 환경이 죽을 확률에 주는 영향
+  bgFec: .7,         // 평소 환경이 자손 수에 주는 영향
+  mateW: .8,         // 짝짓기에서 유리한 변이의 영향
+  gap: 42,           // 사건과 사건 사이의 최소 간격(개월)
+  tries: 40,         // 같은 시드 안에서 돌려 보는 횟수의 상한
+  work: 5e6          // 계산량 상한(개체 수 × 개월 × 횟수)
+};
+
+/* 서식지 갈래 — mask: 가로 6 × 세로 4 구역 (L 땅, W 물, P 길, S 그늘) */
+DATA.biomes = {
+  savanna:  { style: 'savanna', water: '#1E4448', mask: 'LLLLLLLLWLLLLLLLLLLLLLLW', pal: ['#2C3421', '#36402A', '#454630', '#22301E', '#173A40', '#1F4A4E'] },
+  snowmt:   { style: 'forest', water: '#1B3A44', mask: 'LLLLLLLLLLLLLLLLLLLLLLLL', pal: ['#26322B', '#2D3B31', '#1A281F', '#3A4440', '#5D6B6E', '#1B3A44'] },
+  boreal:   { style: 'forest', water: '#1A3A48', mask: 'LLLLLLLLLWLLLLLLLLLLLLLL', pal: ['#29332A', '#343F2B', '#18261E', '#3B3F33', '#5D6B6E', '#173544'] },
+  seaice:   { style: 'ice', water: '#10283A', mask: 'LLLLLLLLLLLLLLLLLLWWWWWW', pal: ['#51646F', '#5C707B', '#465963', '#667A85', '#10283A', '#163447'] },
+  volcanic: { style: 'volcanic', water: '#123040', mask: 'LLLLLLLLLLLLLLLLLLLLLLWW', pal: ['#2A2826', '#34312C', '#2F3A26', '#3D3A33', '#123040', '#1A3B4C'] },
+  stream:   { style: 'stream', mask: 'WWWWWWWWWWWWWWWWWWWWWWWW', pal: ['#26301F', '#2D3833', '#163A3A', '#1D4646', '#245050', '#1A2A22'] },
+  woodland: { style: 'trunks', mask: 'LLLLLLLLLLLLLLLLLLLLLLLL', pal: ['#202A1F', '#2A3A24', '#6E7A6A', '#7F8A78', '#2E302C', '#3A3B36'] },
+  lawn:     { style: 'lawn', mask: 'LLLLSSLLPPLSLLPPLLSLLPLL', pal: ['#2B4A2E', '#33552F', '#4A4637', '#20341F', '#3B5E36', '#2A3B28'] }
+};
+
+/* 천적 도트. 글자: k 짙은색, b 몸, l 밝은 부분, e 눈 */
+DATA.predSprites = {
+  bigcat: { pal: { k: '#1A140C', b: '#9A7A48', l: '#B89A62', e: '#E8D27A' }, rows: [
+    '..........kk', '.........kbbk', 'kbbbbbbbbbel', 'bbbbbbbbbbbk', 'bbbbbbbbbbb.', 'b.b.....b.b.', 'k.k.....k.k.'] },
+  canine: { pal: { k: '#0E0E0E', b: '#5A4A3A', l: '#7A6A5A', e: '#D8C27A' }, rows: [
+    '.........k.k', '.........bbb', 'kbbbbbbbbbeb', '.bbbbbbbbbb.', '.b.b....b.b.', '.k.k....k.k.'] },
+  raptor: { pal: { k: '#1A1410', b: '#6A5236', l: '#C8B48A', e: '#E8C040' }, rows: [
+    'k..........k', 'bb........bb', '.bbb.ll.bbb.', '..bbbbbbbb..', '....bebb....', '.....kk.....'] },
+  seal: { pal: { k: '#101418', b: '#4A5560', l: '#8C98A2', e: '#0A0A0A' }, rows: [
+    '.........bb.', '...bbbbbbbeb', 'bbbbllllbbbb', '.bbbbbbbbbb.', 'kk......kk..'] },
+  fishpred: { pal: { k: '#14201A', b: '#5A6A48', l: '#8A9A62', e: '#E0C050' }, rows: [
+    '...bbbbbb...', 'k.bbllllbbe.', 'kkbbbbbbbbbb', 'k.bbbbbbbb..', '...b....b...'] },
+  bird: { pal: { k: '#18120E', b: '#6A4A30', l: '#C86A3A', e: '#0A0A0A' }, rows: [
+    '.......bb...', '......bbebk.', '..bbbbllbb..', '.bbbbbllb...', '...k..k.....'] },
+  snail: { pal: { k: '#2A2018', b: '#8A6A48', l: '#B08A60', e: '#C8B8A0' }, rows: [
+    '....bbb.....', '...bllbb....', '...bbllb.e.e', 'eeeeeeeeeee.'] }
+};
+
+function DEF_SPECIES(sp) { DATA.species.push(sp); }
+
+DEF_SPECIES({
+  id: 'penguin', name: '황제펭귄', short: '펭귄', sci: 'Aptenodytes forsteri', biome: 'seaice', hab: 'L', unit: '마리', place: '남극 바다얼음 위의 번식지',
+  life: { mat: 54, old: 230, max: 340, mY: .13, mA: .06, rmax: .13, breed: [7], litter: 1 }, predSprite: 'seal',
+  sprite: { pal: { k: '#15181C', w: '#E8ECEE', y: '#E8C048', o: '#E07A3A', e: '#0A0A0A' }, adult: [
+    '..kkk..', '.kkkkk.', '.kykkko', 'kkwwkk.', 'kwwwwk.', 'kwwwwk.', 'kwwwwk.', 'kwwwwk.', '.wwww..', '.o..o..'], young: [
+    '.kkk..', 'kwwek.', 'ggggg.', 'ggggg.', 'ggggg.', '.o.o..'], youngPal: { g: '#9AA2A6' } },
+  cond: {
+    cold: { n: '추위', when: '추위가 심할 때', env: '혹한이 잦은 환경' },
+    warm: { n: '더위', when: '기온이 높을 때', env: '기온이 높은 환경' },
+    rain: { n: '비', when: '비가 내려 몸이 젖을 때', env: '겨울에도 비가 내리는 환경' },
+    food: { n: '먹이 부족', when: '먹이가 모자랄 때', env: '먹이가 모자란 환경' },
+    pred: { n: '천적', when: '천적이 많을 때', env: '표범물범이 많은 환경' },
+    disease: { n: '전염병', when: '전염병이 돌 때', env: '전염병이 자주 도는 환경' }
+  },
+  loci: [
+    { id: 'feather', n: '깃털', r: {
+        cold: ['촘촘한 깃털은 몸의 열이 빠져나가지 않게 막아 줍니다.', '성긴 깃털로는 찬 바람을 막기 어렵습니다.'],
+        warm: ['깃털이 성기면 더운 날 몸의 열을 내보내기 쉽습니다.', '깃털이 두꺼우면 더운 날 몸의 열을 내보내기 어렵습니다.'],
+        rain: ['물에 젖지 않는 깃털은 비를 맞아도 몸의 열을 지켜 줍니다.', '비에 젖은 깃털은 몸의 열을 지키지 못합니다.'] },
+      vs: [
+        { id: 'thick', n: '두껍고 긴 깃털', f: .2, w: { cold: 1, warm: -.9, rain: -.2 }, pat: { scale: 1.15, rc: { k: '#1E242C' } } },
+        { id: 'mid', n: '보통 깃털', f: .6, w: { cold: 0, warm: 0, rain: -.3 } },
+        { id: 'thin', n: '짧고 성긴 깃털', f: .2, w: { cold: -1, warm: .8, rain: -.6 }, pat: { rc: { k: '#474C54' } } },
+        { id: 'oily', n: '물에 젖지 않는 깃털', mut: 1, w: { cold: .1, warm: .1, rain: 1 }, pat: { rc: { k: '#1E3A52' } }, born: '깃털을 만드는 유전자에 돌연변이가 일어나, 물에 젖지 않는 깃털을 가진 펭귄이 태어났습니다.' }] },
+    { id: 'fat', n: '지방층', r: {
+        cold: ['두꺼운 지방층은 추위를 막아 줍니다.', '지방층이 얇으면 추위에 몸이 빨리 식습니다.'],
+        food: ['몸에 쌓아 둔 지방으로 먹이 없이 오래 버틸 수 있습니다.', '쌓아 둔 지방이 적으면 먹이 없이 오래 버티지 못합니다.'],
+        warm: ['지방층이 얇으면 더위를 덜 탑니다.', '지방층이 두꺼우면 더위를 많이 탑니다.'],
+        pred: ['지방층이 얇은 몸은 가벼워서 물속에서 빨리 달아날 수 있습니다.', '지방층이 두꺼우면 몸이 무거워 물속에서 빨리 달아나기 어렵습니다.'] },
+      vs: [
+        { id: 'fat', n: '두꺼운 지방층', f: .25, w: { cold: .7, food: 1, pred: -.7, warm: -.4 } },
+        { id: 'mid', n: '보통 지방층', f: .5, w: {} },
+        { id: 'lean', n: '얇은 지방층', f: .25, w: { cold: -.7, food: -1, pred: .7, warm: .4 } }] },
+    { id: 'flipper', n: '지느러미발 길이', r: {
+        food: ['긴 지느러미발로는 먼바다까지 헤엄쳐 먹이를 찾을 수 있습니다.', '짧은 지느러미발로는 먼바다까지 나가기 어렵습니다.'],
+        pred: ['긴 지느러미발로는 천적을 피해 빨리 헤엄칠 수 있습니다.', '짧은 지느러미발로는 빨리 헤엄쳐 달아나기 어렵습니다.'],
+        cold: ['지느러미발이 짧으면 몸의 열을 덜 빼앗깁니다.', '지느러미발이 길면 몸의 열을 많이 빼앗깁니다.'] },
+      vs: [
+        { id: 'long', n: '긴 지느러미발', f: .25, w: { pred: 1, food: .6, cold: -.6 }, pat: { ov: { x: -1, y: 4, rows: ['k', 'k', 'k', 'k'], pal: {} } } },
+        { id: 'mid', n: '보통 지느러미발', f: .5, w: {} },
+        { id: 'short', n: '짧은 지느러미발', f: .25, w: { pred: -1, food: -.6, cold: .6 } }] },
+    { id: 'huddle', n: '모여 있는 습성', r: {
+        cold: ['서로 바짝 붙어 있으면 몸의 열을 나눌 수 있습니다.', '혼자 떨어져 있으면 찬 바람을 그대로 맞습니다.'],
+        disease: ['떨어져 지내면 병이 잘 옮지 않습니다.', '서로 바짝 붙어 있으면 병이 쉽게 옮습니다.'] },
+      vs: [
+        { id: 'close', n: '바짝 붙는 습성', f: .7, w: { cold: .6, disease: -.8 } },
+        { id: 'apart', n: '떨어져 지내는 습성', f: .3, w: { cold: -.8, disease: 1 } }] },
+    { id: 'ear', n: '귀 무늬 색', vs: [
+        { id: 'yellow', n: '노란 귀 무늬', f: .7 },
+        { id: 'orange', n: '주황 귀 무늬', f: .3, pat: { rc: { y: '#E2603F' } } },
+        { id: 'white', n: '하얀 귀 무늬', mut: 1, pat: { rc: { y: '#F2F4F4' } }, born: '귀 무늬의 색을 정하는 유전자에 돌연변이가 일어나, 귀 무늬가 하얀 펭귄이 태어났습니다.' }] }],
+  ev: {
+    cold: { k: 'sel', key: 'cold', n: '혹한', cat: '추위', title: '혹한이 찾아왔습니다', say: '기온이 영하 50도 아래로 떨어지고, 눈보라가 몇 주씩 이어집니다.', span: '혹한이 이어진 넉 달 동안', end: '혹한이 물러갔습니다', D: 4, m: 5, kill: [.3, .4], b: 1.5, on: { feather: 1, fat: .35, huddle: .35, flipper: .25 }, fx: 'snow' },
+    krill: { k: 'sel', key: 'food', n: '먹이 부족', cat: '먹이', title: '바닷속 먹이가 줄었습니다', say: '크릴과 물고기가 크게 줄어, 먹이를 찾으러 훨씬 멀리 나가야 합니다.', span: '먹이가 모자란 1년 동안', end: '먹이가 다시 늘었습니다', D: 12, m: 0, kill: [.28, .36], b: 1.4, on: { fat: 1, flipper: .6 }, fx: 'dim' },
+    seal: { k: 'sel', key: 'pred', n: '표범물범 습격', cat: '천적', title: '표범물범이 몰려왔습니다', say: '바다로 나가는 길목에 표범물범이 자리를 잡았습니다.', span: '표범물범이 머문 1년 동안', end: '표범물범이 떠났습니다', D: 12, m: 0, kill: [.27, .35], b: 1.4, on: { flipper: 1, fat: .6 }, fx: 'pred' },
+    flu: { k: 'sel', key: 'disease', n: '조류 인플루엔자 유행', cat: '전염병', title: '조류 인플루엔자가 번졌습니다', say: '다른 바닷새에게서 옮아온 병이 번식지에 퍼지고 있습니다.', span: '병이 번진 여섯 달 동안', end: '병이 잦아들었습니다', D: 6, m: 7, kill: [.3, .4], b: 1.5, on: { huddle: 1 }, fx: 'sick' },
+    heat: { k: 'sel', key: 'warm', n: '이상 고온', cat: '더위', title: '이상 고온이 닥쳤습니다', say: '여름 기온이 영상 10도를 넘는 날이 이어집니다.', span: '더위가 이어진 석 달 동안', end: '더위가 물러갔습니다', D: 3, m: 11, kill: [.26, .34], b: 1.5, on: { feather: 1, fat: .5 }, fx: 'heat' },
+    rain: { k: 'sel', key: 'rain', n: '겨울비', cat: '날씨', title: '한겨울에 비가 내렸습니다', say: '눈 대신 비가 내려 펭귄들의 몸이 흠뻑 젖었습니다. 젖은 몸은 밤이 되면 얼어붙습니다.', span: '비가 잦았던 석 달 동안', end: '비가 그쳤습니다', D: 3, m: 6, kill: [.3, .38], b: 1.5, on: { feather: 1 }, fx: 'rain' },
+    avalanche: { k: 'luck', n: '눈사태', cat: '재해', title: '눈사태가 일어났습니다', say: '번식지 옆 얼음 절벽에서 엄청난 눈과 얼음이 쏟아져 내립니다.', how: '쏟아진 눈과 얼음이 번식지를 덮쳐', kill: [.42, .56], fx: 'avalanche' },
+    icebreak: { k: 'luck', n: '바다얼음 붕괴', cat: '재해', title: '바다얼음이 무너졌습니다', say: '번식지를 받치던 바다얼음이 갈라져 먼바다로 떠내려갑니다.', how: '얼음이 떠내려가면서', kill: [.4, .54], fx: 'water' }
+  },
+  sc: [
+    { id: 'coldcentury', n: '혹한이 되풀이되는 남극', open: '한동안 겨울이 덜 추워서, 깃털이 두껍지 않은 펭귄도 많이 살고 있습니다.', init: { feather: { thick: .2, mid: .5, thin: .3 } },
+      env: [{ n: '추운 겨울이 이어지는 시기', c: { cold: .4 } }],
+      ev: [['cold', [7, 12]], ['avalanche', [19, 27]], ['cold', [33, 40]], ['krill', [46, 52], .5], ['cold', [58, 66]], ['icebreak', [73, 80]], ['cold', [86, 92]]], mut: [['ear.white', [30, 50]]] },
+    { id: 'warming', n: '따뜻해지는 남극', open: '오랫동안 매서운 추위가 이어져, 깃털이 두꺼운 펭귄이 많습니다.', init: { feather: { thick: .45, mid: .4, thin: .15 }, fat: { fat: .35, mid: .5, lean: .15 } },
+      env: [{ n: '매서운 추위가 이어지는 시기', c: { cold: .3 } }, { y: [26, 34], n: '기온이 오르는 시기', c: { warm: .6 }, k: .9, t: '남극의 기온이 오르기 시작했습니다', s: '겨울이 짧아지고 여름에는 얼음이 일찍 녹습니다.' }],
+      ev: [['cold', [8, 14]], ['heat', [36, 42]], ['icebreak', [47, 54]], ['heat', [60, 66]], ['rain', [71, 76]], ['rain', [81, 86]], ['heat', [91, 94], .5]], mut: [['feather.oily', [42, 55]], ['feather.oily', [60, 68]]] },
+    { id: 'seals', n: '표범물범이 늘어난 바다', open: '천적이 드물어 헤엄이 느린 펭귄도 잘 살고 있습니다.', init: { flipper: { long: .2, mid: .5, short: .3 }, fat: { fat: .4, mid: .45, lean: .15 } },
+      env: [{ n: '천적이 드문 시기', c: { cold: .2 } }, { y: [10, 16], n: '표범물범이 많은 시기', c: { pred: .5 }, k: .95, t: '표범물범이 늘기 시작했습니다', s: '번식지 앞바다에 표범물범이 자주 나타납니다.' }],
+      ev: [['seal', [18, 24]], ['avalanche', [32, 38]], ['seal', [44, 50]], ['cold', [57, 63]], ['seal', [70, 76]], ['icebreak', [84, 90]]], mut: [['ear.white', [20, 45]]] },
+    { id: 'hungry', n: '먹이가 줄어드는 바다', open: '크릴이 풍부해, 지방을 많이 쌓지 않는 펭귄도 어려움 없이 살고 있습니다.', init: { fat: { fat: .2, mid: .5, lean: .3 } },
+      env: [{ n: '먹이가 넉넉한 시기', c: {} , k: 1.05 }, { y: [14, 20], n: '먹이가 줄어드는 시기', c: { food: .5 }, k: .85, t: '바닷속 크릴이 줄어들고 있습니다', s: '바다얼음이 줄면서 그 아래에서 자라던 크릴도 줄고 있습니다.' }],
+      ev: [['krill', [21, 26]], ['icebreak', [33, 39]], ['krill', [45, 51]], ['cold', [58, 63]], ['krill', [70, 75]], ['avalanche', [82, 88]], ['krill', [92, 95], .5]], mut: [['ear.white', [40, 60]]] },
+    { id: 'plague', n: '전염병이 도는 번식지', open: '추운 겨울을 함께 견뎌 와서, 서로 바짝 붙는 펭귄이 대부분입니다.', init: { huddle: { close: .8, apart: .2 } },
+      env: [{ n: '병이 드문 시기', c: { cold: .2 } }, { y: [9, 13], n: '전염병이 잦은 시기', c: { disease: .5 }, t: '바닷새 사이에 새로운 병이 퍼지고 있습니다', s: '멀리서 날아온 바닷새가 병을 옮겨 왔습니다.' }],
+      ev: [['flu', [14, 19]], ['avalanche', [27, 33]], ['flu', [39, 45]], ['cold', [52, 58]], ['flu', [65, 71]], ['cold', [79, 84]], ['icebreak', [90, 94], .6]], mut: [['ear.white', [35, 60]]] },
+    { id: 'disasters', n: '재해가 잇따르는 번식지', open: '높은 얼음 절벽 아래에 자리 잡은 번식지입니다. 바람은 막아 주지만 무너질 위험이 있습니다.',
+      env: [{ n: '얼음이 불안정한 시기', c: { cold: .2 } }],
+      ev: [['avalanche', [8, 13]], ['icebreak', [25, 31]], ['cold', [40, 46]], ['avalanche', [55, 61]], ['cold', [70, 75]], ['icebreak', [84, 90]]], mut: [['ear.white', [15, 30]], ['ear.white', [50, 65]]] }],
+  src: ['Ancel et al. (1997) Energy saving in huddling penguins, Nature', 'Jenouvrier et al. (2014) Projected continent-wide declines of the emperor penguin, Nature Climate Change', 'Fretwell & Trathan (2019) Emperors on thin ice, Antarctic Science']
+});
+
+DEF_SPECIES({
+  id: 'zebra', name: '사바나얼룩말', short: '얼룩말', sci: 'Equus quagga', biome: 'savanna', hab: 'L', unit: '마리', place: '동아프리카의 사바나',
+  life: { mat: 36, old: 180, max: 280, mY: .2, mA: .08, rmax: .16, breed: [11, 0, 1], litter: 1 }, predSprite: 'bigcat',
+  sprite: { pal: { k: '#1B1B1B', w: '#E4E4D8', n: '#2E2E2E', t: '#1B1B1B', e: '#0A0A0A' }, adult: [
+    '..........k...', '.........kwk..', '........kwkwkk', '.wkwkwkwkwk.kn', 'twkwkwkwkwk...', 't.kwkwkwkwk...', '.k.w....k.w...', '.w.k....w.k...', '.k.k....k.k...'], young: [
+    '.......k..', '......kwk.', '.wkwkwkwkn', 'twkwkwkw..', '.k.w..k.w.', '.k.k..k.k.'] },
+  cond: {
+    pred: { n: '천적', when: '사자가 많을 때', env: '사자가 많은 환경' },
+    drought: { n: '가뭄', when: '가뭄이 들었을 때', env: '가뭄이 잦은 환경' },
+    flies: { n: '파리 전염병', when: '흡혈 파리가 들끓을 때', env: '흡혈 파리가 많은 환경' },
+    wet: { n: '습한 날씨', when: '비가 넉넉히 내릴 때', env: '비가 넉넉한 환경' }
+  },
+  loci: [
+    { id: 'stripe', n: '줄무늬', r: {
+        flies: ['줄무늬가 촘촘하면 흡혈 파리가 몸에 잘 내려앉지 못합니다.', '줄무늬가 뚜렷하지 않으면 흡혈 파리가 쉽게 내려앉습니다.'],
+        pred: ['흐린 줄무늬는 마른 풀빛에 섞여 눈에 덜 띕니다.', '뚜렷한 무늬는 마른 풀밭에서 멀리서도 눈에 띕니다.'] },
+      vs: [
+        { id: 'dense', n: '촘촘한 줄무늬', f: .35, w: { flies: 1, pred: -.3 } },
+        { id: 'wide', n: '굵고 성긴 줄무늬', f: .45, w: { flies: -.1, pred: 0 }, pat: { rows: ['..........k...', '.........kwk..', '........kwwkkk', '.wwkkwwkkwk.kn', 'twwkkwwkkwk...', 't.wkkwwkkwk...', '.k.w....k.w...', '.w.k....w.k...', '.k.k....k.k...'] } },
+        { id: 'faint', n: '흐린 줄무늬', f: .2, w: { flies: -1, pred: .5 }, pat: { rc: { k: '#8A7558', w: '#CDB898' } } },
+        { id: 'spot', n: '점무늬', mut: 1, w: { flies: -.8, pred: -.6 }, pat: { rc: { w: '#2A2A2A', k: '#191919' }, ov: { x: 2, y: 4, rows: ['..o...o...', '.....o....'], pal: { o: '#E4E4D8' } } }, born: '털 무늬를 정하는 유전자에 돌연변이가 일어나, 줄무늬 대신 점무늬를 가진 망아지가 태어났습니다.' }] },
+    { id: 'leg', n: '다리 길이', r: {
+        pred: ['다리가 길면 사자보다 빨리 달아날 수 있습니다.', '다리가 짧으면 사자에게 쉽게 따라잡힙니다.'],
+        drought: ['다리가 짧으면 움직이는 데 먹이가 덜 듭니다.', '다리가 길면 움직이는 데 먹이가 더 듭니다.'] },
+      vs: [
+        { id: 'long', n: '긴 다리', f: .25, w: { pred: 1, drought: -.5 }, pat: { ov: { x: 1, y: 9, rows: ['k.k....k.k'], pal: {} } } },
+        { id: 'mid', n: '보통 다리', f: .5, w: {} },
+        { id: 'short', n: '짧은 다리', f: .25, w: { pred: -1, drought: .5 }, pat: { cut: 8 } }] },
+    { id: 'water', n: '물 없이 버티는 힘', r: {
+        drought: ['물을 아껴 쓰는 몸은 마른 땅에서도 다음 물웅덩이까지 버틸 수 있습니다.', '물을 자주 마셔야 하는 몸은 물웅덩이가 마르면 버티지 못합니다.'],
+        wet: ['물을 자주 마시는 몸은 노폐물을 빨리 내보내 건강합니다.', '물을 아껴 쓰는 몸에는 노폐물이 오래 남습니다.'] },
+      vs: [
+        { id: 'save', n: '물을 아껴 쓰는 몸', f: .3, w: { drought: 1, wet: -.5 } },
+        { id: 'need', n: '물을 자주 마시는 몸', f: .7, w: { drought: -.7, wet: .3 } }] },
+    { id: 'guard', n: '경계심', r: {
+        pred: ['주위를 자주 살피면 사자를 먼저 알아챌 수 있습니다.', '풀만 뜯고 있으면 사자가 다가와도 늦게 알아챕니다.'],
+        drought: ['느긋하면 풀을 뜯는 데 시간을 더 쓸 수 있습니다.', '주위를 살피느라 풀을 뜯을 시간이 모자랍니다.'] },
+      vs: [
+        { id: 'high', n: '강한 경계심', f: .4, w: { pred: .8, drought: -.6 } },
+        { id: 'low', n: '느긋한 성격', f: .6, w: { pred: -.6, drought: .4 } }] },
+    { id: 'tail', n: '꼬리 끝 털 색', vs: [
+        { id: 'black', n: '검은 꼬리털', f: .7 },
+        { id: 'brown', n: '갈색 꼬리털', f: .3, pat: { rc: { t: '#A8692E' } } },
+        { id: 'white', n: '하얀 꼬리털', mut: 1, pat: { rc: { t: '#F4F4EC' } }, born: '꼬리털의 색을 정하는 유전자에 돌연변이가 일어나, 꼬리털이 하얀 망아지가 태어났습니다.' }] },
+    { id: 'smell', n: '몸 냄새', hid: 1, r: { flies: ['흡혈 파리가 싫어하는 냄새가 나서 파리가 가까이 오지 않습니다.', '몸 냄새를 맡고 흡혈 파리가 모여듭니다.'] },
+      vs: [
+        { id: 'none', n: '보통 몸 냄새', f: 1, w: { flies: -.05 } },
+        { id: 'repel', n: '파리가 싫어하는 냄새', mut: 1, w: { flies: 1.1 }, born: '피부에서 새로운 물질을 만드는 돌연변이가 일어나, 흡혈 파리가 싫어하는 냄새를 풍기는 망아지가 태어났습니다.' }] }],
+  ev: {
+    lion: { k: 'sel', key: 'pred', n: '사자 습격', cat: '천적', title: '사자 무리가 자리를 잡았습니다', say: '큰 사자 무리가 물웅덩이 가까이에 눌러앉아 얼룩말을 노립니다.', span: '사자 무리가 머문 1년 동안', end: '사자 무리가 떠났습니다', D: 12, m: 5, kill: [.28, .36], b: 1.4, on: { leg: 1, guard: .6, stripe: .3 }, fx: 'pred' },
+    drought: { k: 'sel', key: 'drought', n: '가뭄', cat: '가뭄', title: '긴 가뭄이 들었습니다', say: '두 해째 비가 거의 내리지 않아 풀이 시들고 물웅덩이가 말라 갑니다.', span: '가뭄이 이어진 1년 반 동안', end: '마침내 비가 내렸습니다', D: 18, m: 5, kill: [.3, .4], b: 1.4, on: { water: 1, leg: .3, guard: .35 }, fx: 'dry' },
+    flies: { k: 'sel', key: 'flies', n: '파리 전염병', cat: '전염병', title: '흡혈 파리가 들끓습니다', say: '비가 잦은 뒤 흡혈 파리가 크게 늘어, 파리가 옮기는 병이 번지고 있습니다.', span: '파리가 들끓은 여덟 달 동안', end: '흡혈 파리가 줄었습니다', D: 8, m: 0, kill: [.3, .38], b: 1.4, on: { stripe: 1, smell: 1 }, fx: 'sick' },
+    fire: { k: 'luck', n: '들불', cat: '재해', title: '거대한 들불이 번졌습니다', say: '번개로 시작된 불길이 바람을 타고 초원을 휩쓸고 있습니다.', how: '불길이 초원을 휩쓸면서', kill: [.4, .54], fx: 'fire' },
+    flood: { k: 'luck', n: '홍수', cat: '재해', title: '강이 넘쳤습니다', say: '며칠 동안 쏟아진 비로 강물이 초원을 덮쳤습니다.', how: '강물이 초원을 덮치면서', kill: [.38, .52], fx: 'water' }
+  },
+  sc: [
+    { id: 'drying', n: '말라 가는 초원', open: '비가 넉넉한 시기가 길어, 물을 자주 마시는 얼룩말이 많습니다.', init: { water: { save: .25, need: .75 } },
+      env: [{ n: '비가 넉넉한 시기', c: { wet: .4 }, k: 1.05 }, { y: [14, 20], n: '비가 줄어드는 시기', c: { drought: .5 }, k: .85, t: '비가 줄어들고 있습니다', s: '우기가 짧아지고 물웅덩이가 일찍 마릅니다.' }],
+      ev: [['drought', [22, 27]], ['fire', [34, 40]], ['drought', [47, 52]], ['lion', [59, 64], .6], ['drought', [70, 76]], ['flood', [86, 92]]], mut: [['tail.white', [30, 50]]] },
+    { id: 'lions', n: '사자가 돌아온 초원', open: '오랫동안 사자가 드물어, 걸음이 느리거나 느긋한 얼룩말도 많습니다.', init: { leg: { long: .2, mid: .45, short: .35 }, guard: { high: .3, low: .7 } },
+      env: [{ n: '사자가 드문 시기', c: {}, k: 1.05 }, { y: [8, 13], n: '사자가 많은 시기', c: { pred: .5 }, k: .95, t: '사자가 다시 나타났습니다', s: '다른 곳에서 옮겨 온 사자 무리가 새끼를 낳으며 늘고 있습니다.' }],
+      ev: [['lion', [14, 19]], ['flood', [27, 33]], ['lion', [39, 45]], ['drought', [52, 58]], ['lion', [66, 72]], ['fire', [82, 88]]], mut: [['stripe.spot', [20, 35]], ['tail.white', [45, 65]]] },
+    { id: 'flies', n: '흡혈 파리가 늘어난 초원', open: '건조하고 서늘해 흡혈 파리가 적었고, 줄무늬가 흐린 얼룩말도 많습니다.', init: { stripe: { dense: .25, wide: .45, faint: .3 } },
+      env: [{ n: '흡혈 파리가 적은 시기', c: { drought: .15 } }, { y: [10, 15], n: '덥고 습한 시기', c: { flies: .5, wet: .2 }, t: '날씨가 덥고 습해졌습니다', s: '웅덩이가 늘면서 흡혈 파리도 많아지고 있습니다.' }],
+      ev: [['flies', [17, 22]], ['fire', [30, 36]], ['flies', [43, 49]], ['lion', [56, 61], .7], ['flies', [69, 75]], ['flood', [86, 91]]], mut: [['smell.repel', [25, 38]], ['smell.repel', [48, 58]]] },
+    { id: 'swing', n: '가뭄과 홍수가 오가는 초원', open: '비가 많이 오는 해와 거의 오지 않는 해가 번갈아 찾아오는 곳입니다.',
+      env: [{ n: '날씨가 들쭉날쭉한 시기', c: { drought: .15 } }],
+      ev: [['drought', [7, 12]], ['flood', [21, 27]], ['flies', [35, 40]], ['drought', [48, 54]], ['flood', [62, 68]], ['drought', [77, 83]], ['flies', [90, 94], .5]], mut: [['stripe.spot', [30, 60]]] },
+    { id: 'pressure', n: '사자와 가뭄을 함께 겪는 초원', open: '풀이 많지만 사자도 사는, 흔한 사바나입니다.',
+      env: [{ n: '사자가 사는 시기', c: { pred: .25 } }, { y: [45, 55], n: '건조한 시기', c: { drought: .4, pred: .15 }, k: .9, t: '초원이 메말라 갑니다', s: '비가 줄어 풀이 짧아지고, 사자도 물가에 모여듭니다.' }],
+      ev: [['lion', [8, 14]], ['fire', [24, 30]], ['lion', [38, 43]], ['drought', [56, 62]], ['drought', [74, 79]], ['flood', [89, 93]]], mut: [['tail.white', [15, 40]]] },
+    { id: 'disasters', n: '재해가 잇따르는 초원', open: '큰 강을 낀 초원입니다. 건기에는 들불이, 우기에는 홍수가 일어나기 쉽습니다.',
+      env: [{ n: '평온한 시기', c: { wet: .15 } }],
+      ev: [['fire', [8, 14]], ['flood', [26, 32]], ['lion', [42, 48]], ['fire', [58, 64]], ['drought', [73, 78]], ['flood', [87, 92]]], mut: [['tail.white', [18, 30]], ['tail.white', [50, 65]]] }],
+  src: ['Caro et al. (2014) The function of zebra stripes, Nature Communications', 'Larison et al. (2015) How the zebra got its stripes, Royal Society Open Science', 'Grange et al. (2004) What limits the Serengeti zebra population?, Oecologia']
+});
+
+DEF_SPECIES({
+  id: 'wolf', name: '회색늑대', short: '늑대', sci: 'Canis lupus', biome: 'boreal', hab: 'L', unit: '마리', place: '북아메리카의 산지',
+  life: { mat: 22, old: 84, max: 150, mY: .3, mA: .19, rmax: .32, breed: [3, 4], litter: 4 }, predSprite: 'canine',
+  sprite: { pal: { g: '#8E8A82', l: '#B8B2A6', d: '#4E4A44', e: '#D8C070', n: '#1A1A1A' }, adult: [
+    '..........d.d.', '.........dggd.', '........gggegn', 'd.gggggggggl..', '.dggggggggg...', '..gllllllgg...', '..g.g....g.g..', '..d.d....d.d..'], young: [
+    '......d.d.', '.....dggd.', '.gggggggen', 'dggllllg..', '.d.d..d.d.'] },
+  cond: {
+    cold: { n: '추위', when: '추위가 심할 때', env: '혹한이 잦은 환경' },
+    warm: { n: '더위', when: '날씨가 더울 때', env: '무더운 환경' },
+    food: { n: '먹이 부족', when: '사냥감이 모자랄 때', env: '사냥감이 적은 환경' },
+    rival: { n: '다른 늑대 무리', when: '다른 늑대 무리와 싸울 때', env: '다른 늑대 무리가 많은 환경' },
+    disease: { n: '전염병', when: '개홍역이 돌 때', env: '전염병이 자주 도는 환경' },
+    snow: { n: '폭설', when: '눈이 깊이 쌓였을 때', env: '눈이 많이 오는 환경' }
+  },
+  loci: [
+    { id: 'coat', n: '털색', r: {
+        disease: ['검은 털을 만드는 유전자는 병을 이겨 내는 데에도 도움을 줍니다.', '검은 털을 가진 늑대보다 이 병에 약합니다.'],
+        rival: ['회색 털을 가진 늑대는 싸움에서 더 사납게 맞서는 편입니다.', '회색 털을 가진 늑대보다 싸움에서 물러서는 일이 많습니다.'],
+        snow: ['하얀 털은 눈밭에 섞여 사냥감이 알아채기 어렵습니다.', '짙은 털은 눈밭에서 사냥감의 눈에 잘 띕니다.'] },
+      vs: [
+        { id: 'gray', n: '회색 털', f: .6, w: { disease: -.5, rival: .3, snow: 0 } },
+        { id: 'black', n: '검은 털', f: .4, w: { disease: 1, rival: -.4, snow: -.5 }, pat: { rc: { g: '#2E2E32', l: '#46464A', d: '#17171A' } } },
+        { id: 'white', n: '하얀 털', mut: 1, w: { disease: -.5, snow: 1 }, pat: { rc: { g: '#E6E2DA', l: '#F2EFE8', d: '#C8C2B8' } }, born: '털색을 정하는 유전자에 돌연변이가 일어나, 털이 하얀 새끼 늑대가 태어났습니다.' }] },
+    { id: 'fur', n: '털 두께', r: {
+        cold: ['두꺼운 털은 몸의 열이 빠져나가지 않게 막아 줍니다.', '얇은 털로는 매서운 추위를 막기 어렵습니다.'],
+        warm: ['털이 얇으면 더위에 덜 지칩니다.', '털이 두꺼우면 더위에 쉽게 지칩니다.'] },
+      vs: [
+        { id: 'thick', n: '두껍고 긴 털', f: .25, w: { cold: 1, warm: -.9 }, pat: { ov: { x: 2, y: 2, rows: ['g.g.g.', '......'], pal: {} } } },
+        { id: 'mid', n: '보통 두께의 털', f: .5, w: {} },
+        { id: 'thin', n: '얇고 짧은 털', f: .25, w: { cold: -1, warm: .8 } }] },
+    { id: 'size', n: '몸집', r: {
+        food: ['몸집이 작으면 적게 먹고도 버틸 수 있습니다.', '몸집이 크면 먹이가 많이 필요합니다.'],
+        rival: ['몸집이 크면 싸움에서 밀리지 않습니다.', '몸집이 작으면 싸움에서 쉽게 밀립니다.'],
+        cold: ['몸집이 크면 몸의 열을 천천히 잃습니다.', '몸집이 작으면 몸의 열을 빨리 잃습니다.'] },
+      vs: [
+        { id: 'big', n: '큰 몸집', f: .25, w: { food: -1, rival: 1, cold: .5 }, pat: { scale: 1.18 } },
+        { id: 'mid', n: '보통 몸집', f: .5, w: {} },
+        { id: 'small', n: '작은 몸집', f: .25, w: { food: 1, rival: -1, cold: -.5 }, pat: { scale: .85 } }] },
+    { id: 'paw', n: '발 크기', r: { snow: ['발이 넓으면 눈에 깊이 빠지지 않고 달릴 수 있습니다.', '발이 좁으면 깊은 눈에 빠져 사냥감을 놓칩니다.'] },
+      vs: [
+        { id: 'wide', n: '넓은 발', f: .35, w: { snow: 1 }, pat: { ov: { x: 1, y: 8, rows: ['.dd.d....dd.d'], pal: {} } } },
+        { id: 'narrow', n: '좁은 발', f: .65, w: { snow: -.7 } }] },
+    { id: 'eye', n: '눈 색', vs: [
+        { id: 'yellow', n: '노란 눈', f: .7 },
+        { id: 'brown', n: '갈색 눈', f: .3, pat: { rc: { e: '#8A5A2E' } } },
+        { id: 'blue', n: '푸른 눈', mut: 1, pat: { rc: { e: '#6AA8E0' } }, born: '눈 색을 정하는 유전자에 돌연변이가 일어나, 눈이 푸른 새끼 늑대가 태어났습니다.' }] }],
+  ev: {
+    cold: { k: 'sel', key: 'cold', n: '혹한', cat: '추위', title: '혹한이 찾아왔습니다', say: '기온이 영하 40도 아래로 떨어진 채 몇 주째 오르지 않습니다.', span: '혹한이 이어진 넉 달 동안', end: '혹한이 물러갔습니다', D: 4, m: 11, kill: [.3, .4], b: 1.4, on: { fur: 1, size: .35 }, fx: 'snow' },
+    heat: { k: 'sel', key: 'warm', n: '무더위', cat: '더위', title: '무더위가 닥쳤습니다', say: '산지의 여름 기온이 35도를 넘고 계곡물이 줄어듭니다.', span: '무더위가 이어진 석 달 동안', end: '더위가 물러갔습니다', D: 3, m: 6, kill: [.26, .34], b: 1.4, on: { fur: 1 }, fx: 'heat' },
+    distemper: { k: 'sel', key: 'disease', n: '개홍역 유행', cat: '전염병', title: '개홍역이 번졌습니다', say: '마을의 개에게서 옮은 병이 늑대들 사이에 퍼지고 있습니다.', span: '개홍역이 번진 여섯 달 동안', end: '개홍역이 잦아들었습니다', D: 6, m: 5, kill: [.32, .42], b: 1.4, on: { coat: 1 }, fx: 'sick' },
+    elk: { k: 'sel', key: 'food', n: '먹이 부족', cat: '먹이', title: '사냥감이 크게 줄었습니다', say: '엘크가 다른 골짜기로 떠나 사냥에 실패하는 날이 늘었습니다.', span: '사냥감이 모자란 1년 동안', end: '엘크가 돌아왔습니다', D: 12, m: 9, kill: [.3, .38], b: 1.4, on: { size: 1 }, fx: 'dim' },
+    rival: { k: 'sel', key: 'rival', n: '영역 다툼', cat: '경쟁', title: '다른 늑대 무리가 쳐들어왔습니다', say: '산 너머에서 온 늑대들이 사냥터를 빼앗으려 합니다.', span: '싸움이 이어진 1년 동안', end: '쳐들어온 늑대들이 물러갔습니다', D: 12, m: 0, kill: [.27, .35], b: 1.4, on: { size: 1, coat: .4 }, fx: 'pred' },
+    snow: { k: 'sel', key: 'snow', n: '폭설', cat: '폭설', title: '기록적인 폭설이 내렸습니다', say: '눈이 어른 허리 높이까지 쌓여 사냥감을 쫓기 어렵습니다.', span: '눈이 쌓인 다섯 달 동안', end: '쌓인 눈이 녹았습니다', D: 5, m: 11, kill: [.28, .36], b: 1.4, on: { paw: 1, coat: .5 }, fx: 'snow' },
+    slide: { k: 'luck', n: '산사태', cat: '재해', title: '산사태가 일어났습니다', say: '큰비 끝에 산비탈이 통째로 무너져 내립니다.', how: '무너진 흙과 바위가 골짜기를 덮쳐', kill: [.4, .54], fx: 'avalanche' },
+    fire: { k: 'luck', n: '산불', cat: '재해', title: '큰 산불이 번졌습니다', say: '마른번개로 시작된 불이 숲을 태우며 번지고 있습니다.', how: '불길이 숲을 휩쓸면서', kill: [.4, .54], fx: 'fire' }
+  },
+  sc: [
+    { id: 'cold', n: '추워지는 산지', open: '겨울이 포근한 편이어서, 털이 얇은 늑대도 많습니다.', init: { fur: { thick: .2, mid: .5, thin: .3 } },
+      env: [{ n: '겨울이 포근한 시기', c: { warm: .2 } }, { y: [8, 13], n: '겨울이 추운 시기', c: { cold: .3 }, t: '겨울이 점점 추워집니다', s: '첫눈이 일찍 내리고 봄이 늦게 찾아옵니다.' }],
+      ev: [['cold', [14, 18]], ['slide', [27, 32]], ['cold', [39, 45]], ['snow', [53, 58]], ['cold', [66, 72]], ['fire', [83, 89]]], mut: [['coat.white', [20, 35]], ['coat.white', [46, 52]]] },
+    { id: 'distemper', n: '개홍역이 도는 산지', open: '사람의 마을에서 멀어 병이 드물었고, 회색 털을 가진 늑대가 많습니다.', init: { coat: { gray: .7, black: .3 } },
+      env: [{ n: '병이 드문 시기', c: {} }, { y: [7, 11], n: '전염병이 잦은 시기', c: { disease: .3 }, t: '가까운 곳에 마을이 생겼습니다', s: '마을의 개들이 숲을 드나들며 병을 옮기고 있습니다.' }],
+      ev: [['distemper', [12, 17]], ['fire', [25, 31]], ['distemper', [38, 43]], ['rival', [51, 56], .7], ['distemper', [64, 70]], ['slide', [82, 88]]], mut: [['eye.blue', [25, 45]]] },
+    { id: 'elk', n: '사냥감이 줄어드는 산지', open: '엘크가 넉넉해, 몸집이 큰 늑대도 배불리 먹고 있습니다.', init: { size: { big: .35, mid: .45, small: .2 } },
+      env: [{ n: '사냥감이 넉넉한 시기', c: { rival: .15 }, k: 1.05 }, { y: [10, 15], n: '사냥감이 적은 시기', c: { food: .3 }, k: .85, t: '엘크가 줄어들고 있습니다', s: '겨울 먹이가 모자라 엘크 새끼가 많이 자라지 못합니다.' }],
+      ev: [['elk', [17, 22]], ['slide', [31, 36]], ['elk', [44, 49]], ['cold', [57, 62]], ['elk', [71, 76]], ['fire', [87, 92]]], mut: [['eye.blue', [30, 50]]] },
+    { id: 'rival', n: '늑대 무리가 몰려드는 산지', open: '오랫동안 다른 늑대가 드나들지 않던 조용한 골짜기입니다.', init: { size: { big: .2, mid: .5, small: .3 } },
+      env: [{ n: '조용한 시기', c: {} }, { y: [6, 10], n: '영역 다툼이 잦은 시기', c: { rival: .3 }, t: '다른 늑대 무리가 자주 나타납니다', s: '산 너머의 늑대들이 늘면서 사냥터가 겹치기 시작했습니다.' }],
+      ev: [['rival', [11, 16]], ['slide', [24, 30]], ['rival', [37, 42]], ['elk', [50, 55]], ['rival', [63, 69]], ['fire', [82, 88]]], mut: [['eye.blue', [35, 55]]] },
+    { id: 'snow', n: '눈이 많아지는 산지', open: '눈이 많지 않아, 발이 좁은 늑대가 대부분입니다.', init: { paw: { wide: .25, narrow: .75 } },
+      env: [{ n: '눈이 적은 시기', c: {} }, { y: [8, 12], n: '눈이 많은 시기', c: { snow: .3 }, t: '겨울마다 눈이 많이 내립니다', s: '봄이 되어도 그늘진 곳의 눈은 잘 녹지 않습니다.' }],
+      ev: [['snow', [13, 18]], ['fire', [26, 32]], ['snow', [39, 44]], ['distemper', [52, 58]], ['snow', [66, 71]], ['slide', [84, 89]]], mut: [['coat.white', [18, 28]], ['coat.white', [36, 48]]] },
+    { id: 'warming', n: '더워지는 산지', open: '추운 겨울에 맞추어, 털이 두꺼운 늑대가 많습니다.', init: { fur: { thick: .45, mid: .4, thin: .15 } },
+      env: [{ n: '겨울이 추운 시기', c: { cold: .2 } }, { y: [18, 25], n: '여름이 더운 시기', c: { warm: .35 }, t: '여름이 점점 더워집니다', s: '눈이 일찍 녹고 한여름 더위가 길어졌습니다.' }],
+      ev: [['cold', [8, 12]], ['heat', [27, 32]], ['fire', [40, 45]], ['heat', [53, 58]], ['distemper', [67, 72], .7], ['heat', [80, 85]], ['slide', [92, 95], .5]], mut: [['eye.blue', [20, 50]]] }],
+  src: ['Cubaynes et al. (2022) Disease outbreaks select for mate choice and coat color in wolves, Science', 'Anderson et al. (2009) Molecular and evolutionary history of melanism in North American gray wolves, Science', 'Smith et al. (2020) Yellowstone Wolves, University of Chicago Press']
+});
+
+DEF_SPECIES({
+  id: 'macaque', name: '일본원숭이', short: '원숭이', sci: 'Macaca fuscata', biome: 'snowmt', hab: 'L', unit: '마리', place: '눈이 많이 내리는 일본 산골의 숲',
+  life: { mat: 50, old: 220, max: 310, mY: .13, mA: .065, rmax: .14, breed: [4, 5], litter: 1 }, predSprite: 'raptor',
+  sprite: { pal: { f: '#8A7F70', d: '#655B4F', r: '#C8584A', e: '#1A1210' }, adult: [
+    '...dffd....', '..dffffd...', '..frrrrf...', '..rerrer...', '..frrrrf...', '.dffffffd..', 'dffffffffd.', 'dfffffffffd', '.dff..ffd..', '.dd....dd..'], young: [
+    '..dffd..', '.frrrrf.', '.rerrer.', '.dffffd.', 'dffffffd', '.dd..dd.'] },
+  cond: {
+    cold: { n: '추위', when: '추위가 심할 때', env: '혹한이 잦은 환경' },
+    warm: { n: '더위', when: '날씨가 더울 때', env: '무더운 환경' },
+    food: { n: '먹이 부족', when: '열매가 모자랄 때', env: '먹이가 모자란 환경' },
+    disease: { n: '전염병', when: '전염병이 돌 때', env: '전염병이 자주 도는 환경' },
+    rich: { n: '열매가 넉넉함', when: '열매가 넉넉할 때', env: '열매가 넉넉한 환경' }
+  },
+  loci: [
+    { id: 'fur', n: '털 길이', r: {
+        cold: ['길고 촘촘한 털은 눈과 찬 바람을 막아 줍니다.', '짧은 털로는 눈과 찬 바람을 막기 어렵습니다.'],
+        warm: ['털이 짧으면 더운 여름에 덜 지칩니다.', '털이 길면 더운 여름에 쉽게 지칩니다.'] },
+      vs: [
+        { id: 'long', n: '길고 촘촘한 털', f: .25, w: { cold: 1, warm: -.9 }, pat: { rc: { f: '#A0947F' }, scale: 1.1 } },
+        { id: 'mid', n: '보통 길이의 털', f: .5, w: {} },
+        { id: 'short', n: '짧은 털', f: .25, w: { cold: -1, warm: .8 }, pat: { rc: { f: '#6E6558', d: '#4E473D' } } }] },
+    { id: 'gut', n: '나무껍질 소화', r: {
+        food: ['열매가 없어도 나무껍질을 먹고 버틸 수 있습니다.', '나무껍질을 먹어도 양분을 거의 얻지 못합니다.'],
+        rich: ['열매를 소화하는 데에는 더 알맞은 배입니다.', '열매만 먹을 때에는 쓸모없이 힘이 드는 배입니다.'] },
+      vs: [
+        { id: 'good', n: '나무껍질을 잘 소화하는 배', f: .3, w: { food: 1, rich: -.4 } },
+        { id: 'poor', n: '나무껍질을 소화하지 못하는 배', f: .7, w: { food: -.6, rich: .2 } }] },
+    { id: 'social', n: '성격', r: {
+        cold: ['여럿이 몸을 맞대면 추운 밤을 따뜻하게 보낼 수 있습니다.', '혼자 지내면 추운 밤에 몸을 녹일 상대가 없습니다.'],
+        disease: ['혼자 지내면 병이 잘 옮지 않습니다.', '늘 여럿이 붙어 지내면 병이 쉽게 옮습니다.'] },
+      vs: [
+        { id: 'close', n: '잘 어울리는 성격', f: .65, w: { cold: .6, disease: -.8 } },
+        { id: 'alone', n: '혼자 지내는 성격', f: .35, w: { cold: -.7, disease: 1 } }] },
+    { id: 'size', n: '몸집', r: {
+        cold: ['몸집이 크면 몸의 열을 천천히 잃습니다.', '몸집이 작으면 몸의 열을 빨리 잃습니다.'],
+        food: ['몸집이 작으면 적게 먹고도 버틸 수 있습니다.', '몸집이 크면 먹이가 많이 필요합니다.'] },
+      vs: [
+        { id: 'big', n: '큰 몸집', f: .25, w: { cold: .6, food: -.9 }, pat: { scale: 1.16 } },
+        { id: 'mid', n: '보통 몸집', f: .5, w: {} },
+        { id: 'small', n: '작은 몸집', f: .25, w: { cold: -.6, food: .9 }, pat: { scale: .86 } }] },
+    { id: 'face', n: '얼굴색', vs: [
+        { id: 'deep', n: '짙은 붉은색 얼굴', f: .4, pat: { rc: { r: '#D03A30' } } },
+        { id: 'pale', n: '옅은 붉은색 얼굴', f: .6, pat: { rc: { r: '#D88A7A' } } },
+        { id: 'dark', n: '거무스름한 얼굴', mut: 1, pat: { rc: { r: '#5A4640' } }, born: '얼굴색을 정하는 유전자에 돌연변이가 일어나, 얼굴이 거무스름한 새끼가 태어났습니다.' }] },
+    { id: 'winter', n: '겨울 지방', hid: 1, r: { cold: ['겨울마다 두꺼워지는 지방층이 추위를 막아 줍니다.', '겨울에도 지방층이 두꺼워지지 않습니다.'], food: ['가을에 쌓아 둔 지방으로 겨울을 버팁니다.', '쌓아 둔 지방이 적어 굶주리기 쉽습니다.'] },
+      vs: [
+        { id: 'none', n: '보통 지방층', f: 1, w: { cold: -.05, food: -.05 } },
+        { id: 'fat', n: '겨울에 두꺼워지는 지방층', mut: 1, w: { cold: .9, food: .6 }, born: '지방을 쌓는 데 관여하는 유전자에 돌연변이가 일어나, 겨울마다 지방층이 두꺼워지는 새끼가 태어났습니다.' }] }],
+  ev: {
+    cold: { k: 'sel', key: 'cold', n: '혹한', cat: '추위', title: '혹한이 찾아왔습니다', say: '기온이 영하 20도까지 떨어지고 허리 높이까지 눈이 쌓였습니다.', span: '혹한이 이어진 넉 달 동안', end: '혹한이 물러갔습니다', D: 4, m: 11, kill: [.3, .4], b: 1.4, on: { fur: 1, social: .4, size: .35, winter: .8 }, fx: 'snow' },
+    famine: { k: 'sel', key: 'food', n: '도토리 흉년', cat: '먹이', title: '도토리 흉년이 들었습니다', say: '가을이 왔는데도 숲의 나무에 열매가 거의 열리지 않았습니다.', span: '열매가 없던 여덟 달 동안', end: '숲에 다시 먹을 것이 생겼습니다', D: 8, m: 9, kill: [.3, .38], b: 1.4, on: { gut: 1, size: .5, winter: .6 }, fx: 'dim' },
+    plague: { k: 'sel', key: 'disease', n: '전염병 유행', cat: '전염병', title: '전염병이 번졌습니다', say: '열이 나고 기침하는 병이 원숭이들 사이에 퍼지고 있습니다.', span: '병이 번진 여섯 달 동안', end: '병이 잦아들었습니다', D: 6, m: 2, kill: [.3, .4], b: 1.5, on: { social: 1 }, fx: 'sick' },
+    heat: { k: 'sel', key: 'warm', n: '무더위', cat: '더위', title: '무더위가 닥쳤습니다', say: '산골의 여름 기온이 35도를 넘고 개울물이 줄어듭니다.', span: '무더위가 이어진 석 달 동안', end: '더위가 물러갔습니다', D: 3, m: 6, kill: [.26, .34], b: 1.4, on: { fur: 1 }, fx: 'heat' },
+    slide: { k: 'luck', n: '산사태', cat: '재해', title: '산사태가 일어났습니다', say: '장마 끝에 산비탈이 통째로 무너져 내립니다.', how: '무너진 흙과 나무가 숲을 덮쳐', kill: [.42, .56], fx: 'avalanche' },
+    typhoon: { k: 'luck', n: '태풍', cat: '재해', title: '강한 태풍이 지나갔습니다', say: '거센 바람에 숲의 나무가 줄줄이 쓰러지고 계곡물이 넘칩니다.', how: '나무가 쓰러지고 계곡물이 넘치면서', kill: [.38, .52], fx: 'wind' }
+  },
+  sc: [
+    { id: 'cold', n: '추위가 심해지는 산골', open: '포근한 겨울이 이어져, 털이 짧은 원숭이도 많습니다.', init: { fur: { long: .2, mid: .5, short: .3 } },
+      env: [{ n: '겨울이 포근한 시기', c: { warm: .1 } }, { y: [6, 10], n: '겨울이 추운 시기', c: { cold: .4 }, t: '겨울이 점점 추워집니다', s: '눈이 일찍 내리고 개울이 꽁꽁 업니다.' }],
+      ev: [['cold', [11, 16]], ['slide', [24, 30]], ['cold', [37, 43]], ['famine', [51, 56]], ['cold', [64, 70]], ['typhoon', [78, 83]], ['cold', [90, 94]]], mut: [['winter.fat', [25, 36]], ['winter.fat', [45, 60]]] },
+    { id: 'famine', n: '흉년이 잦은 숲', open: '열매가 넉넉해, 나무껍질을 소화하지 못해도 사는 데 어려움이 없습니다.', init: { gut: { good: .25, poor: .75 }, size: { big: .35, mid: .45, small: .2 } },
+      env: [{ n: '열매가 넉넉한 시기', c: { rich: .3 }, k: 1.05 }, { y: [9, 14], n: '열매가 적은 시기', c: { food: .45 }, k: .85, t: '숲의 열매가 줄어들고 있습니다', s: '병든 참나무가 늘어 도토리가 잘 열리지 않습니다.' }],
+      ev: [['famine', [16, 21]], ['typhoon', [29, 35]], ['famine', [42, 48]], ['cold', [56, 61]], ['famine', [69, 75]], ['slide', [86, 91]]], mut: [['face.dark', [30, 55]]] },
+    { id: 'plague', n: '전염병이 도는 숲', open: '추운 겨울을 함께 견뎌 와서, 잘 어울리는 원숭이가 많습니다.', init: { social: { close: .75, alone: .25 } },
+      env: [{ n: '병이 드문 시기', c: { cold: .2 } }, { y: [8, 12], n: '전염병이 잦은 시기', c: { disease: .45 }, t: '낯선 병이 들어왔습니다', s: '사람이 자주 드나들면서 전에 없던 병이 옮아왔습니다.' }],
+      ev: [['plague', [13, 18]], ['slide', [26, 32]], ['plague', [39, 45]], ['cold', [53, 58]], ['plague', [66, 72]], ['typhoon', [82, 87]]], mut: [['face.dark', [20, 45]]] },
+    { id: 'warming', n: '따뜻해지는 산골', open: '눈 많은 겨울에 맞추어, 털이 긴 원숭이가 많습니다.', init: { fur: { long: .45, mid: .4, short: .15 } },
+      env: [{ n: '눈이 많은 시기', c: { cold: .3 } }, { y: [18, 25], n: '여름이 더운 시기', c: { warm: .5 }, t: '산골이 점점 따뜻해집니다', s: '눈이 덜 쌓이고 여름 더위가 길어졌습니다.' }],
+      ev: [['cold', [8, 13]], ['heat', [28, 33]], ['typhoon', [41, 46]], ['heat', [54, 59]], ['famine', [67, 72], .7], ['heat', [80, 85]], ['slide', [92, 95], .5]], mut: [['face.dark', [35, 60]]] },
+    { id: 'harsh', n: '추위와 흉년이 겹치는 산골', open: '산 높은 곳의 숲입니다. 겨울이 길고 열매가 열리는 철은 짧습니다.',
+      env: [{ n: '겨울이 긴 시기', c: { cold: .25, food: .15 } }],
+      ev: [['famine', [8, 13]], ['cold', [21, 27]], ['slide', [35, 40]], ['famine', [48, 53]], ['cold', [61, 67]], ['typhoon', [75, 80]], ['famine', [88, 93]]], mut: [['winter.fat', [15, 30]], ['winter.fat', [40, 55]]] },
+    { id: 'disasters', n: '재해가 잇따르는 산골', open: '가파른 계곡을 낀 숲입니다. 비가 많이 오면 산비탈이 무너지기 쉽습니다.',
+      env: [{ n: '평온한 시기', c: { cold: .15 } }],
+      ev: [['slide', [8, 14]], ['typhoon', [25, 31]], ['cold', [41, 47]], ['slide', [57, 63]], ['plague', [73, 78]], ['typhoon', [88, 93]]], mut: [['face.dark', [16, 30]], ['face.dark', [48, 62]]] }],
+  src: ['Campbell et al. (2018) Social thermoregulation and survival in Barbary macaques', 'Tsuji et al. (2015) Regional, temporal, and interspecific variation in the diet of macaques', 'Nakagawa, Nakamichi & Sugiura (2010) The Japanese Macaques, Springer']
+});
+
+DEF_SPECIES({
+  id: 'moth', name: '회색가지나방', short: '나방', sci: 'Biston betularia', biome: 'woodland', hab: 'L', unit: '마리', place: '영국의 자작나무 숲', still: true,
+  damp: .93, bg: .8, life: { mat: 5, old: 9, max: 18, mY: .1, mA: .12, rmax: 1.1, breed: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], litter: 2 }, fast: true, predSprite: 'bird',
+  sprite: { pal: { w: '#C9C3B3', d: '#4E4A42', b: '#6A6458', s: '#C9C3B3', e: '#1A1A1A' }, adult: [
+    'ww.......ww', 'wdww.b.wwdw', 'wwdwwbwwdww', '.swdwbwdws.', '..ss.b.ss..'], young: [
+    'ww.......ww', 'wdww.b.wwdw', 'wwdwwbwwdww', '.swdwbwdws.', '..ss.b.ss..'] },
+  cond: {
+    lichen: { n: '밝은 나무껍질', when: '나무껍질이 밝을 때', env: '이끼가 덮여 나무껍질이 밝은 환경' },
+    soot: { n: '검은 나무껍질', when: '나무껍질이 검을 때', env: '그을음으로 나무껍질이 검은 환경' },
+    frost: { n: '땅속 추위', when: '땅속까지 얼 때', env: '겨울에 땅이 깊이 어는 환경' },
+    wet: { n: '젖은 땅', when: '땅이 물에 잠길 때', env: '비가 많아 땅이 자주 잠기는 환경' },
+    wasp: { n: '기생벌', when: '기생벌이 많을 때', env: '기생벌이 많은 환경' },
+    food: { n: '먹이 부족', when: '잎이 모자랄 때', env: '잎이 모자란 환경' }
+  },
+  loci: [
+    { id: 'wing', n: '날개 색', r: {
+        lichen: ['밝은 얼룩 날개는 이끼 낀 나무껍질에 섞여 새의 눈에 잘 띄지 않습니다.', '짙은 날개는 밝은 나무껍질 위에서 새의 눈에 잘 띕니다.'],
+        soot: ['검은 날개는 그을린 나무껍질에 섞여 새의 눈에 잘 띄지 않습니다.', '밝은 날개는 검게 그을린 나무껍질 위에서 새의 눈에 잘 띕니다.'] },
+      vs: [
+        { id: 'light', n: '밝은 얼룩 날개', f: .8, w: { lichen: 1, soot: -1 } },
+        { id: 'mid', n: '갈색 날개', f: .2, w: { lichen: -.1, soot: .1 }, pat: { rc: { w: '#8A7452', d: '#4A3A26', s: '#8A7452' } } },
+        { id: 'dark', n: '검은 날개', f: 0, mut: 1, w: { lichen: -1, soot: 1 }, pat: { rc: { w: '#2E2C2A', d: '#171615', b: '#1A1918', s: '#2E2C2A' } }, born: '날개 색을 정하는 유전자에 돌연변이가 일어나, 날개가 온통 검은 나방이 태어났습니다.' }] },
+    { id: 'pupa', n: '번데기가 되는 깊이', r: {
+        frost: ['땅속 깊이 들어가면 겨울 추위가 닿지 않습니다.', '얕은 곳의 번데기는 땅이 얼면 함께 얼어붙습니다.'],
+        wet: ['얕은 곳의 번데기는 땅이 젖어도 숨을 쉴 수 있습니다.', '깊은 곳의 번데기는 땅에 물이 차면 숨을 쉬지 못합니다.'] },
+      vs: [
+        { id: 'deep', n: '깊이 들어가는 습성', f: .4, w: { frost: 1, wet: -1 } },
+        { id: 'shallow', n: '얕게 들어가는 습성', f: .6, w: { frost: -.8, wet: .7 } }] },
+    { id: 'guard', n: '기생벌에 버티는 힘', r: {
+        wasp: ['몸속에 들어온 기생벌의 알을 감싸 죽일 수 있습니다.', '몸속에 들어온 기생벌의 알을 막지 못합니다.'],
+        food: ['기생벌을 막는 데 쓸 양분으로 몸을 키울 수 있습니다.', '기생벌을 막는 데 양분을 쓰느라 먹이가 모자라면 자라지 못합니다.'] },
+      vs: [
+        { id: 'strong', n: '기생벌을 막아 내는 몸', f: .35, w: { wasp: 1, food: -.6 } },
+        { id: 'weak', n: '기생벌을 막지 못하는 몸', f: .65, w: { wasp: -.7, food: .3 } }] },
+    { id: 'size', n: '애벌레 때 몸집', r: {
+        food: ['몸집이 작으면 잎을 적게 먹고도 다 자랄 수 있습니다.', '몸집이 크면 다 자랄 때까지 잎이 많이 필요합니다.'],
+        frost: ['몸집이 크면 양분을 많이 쌓아 긴 겨울을 버틸 수 있습니다.', '몸집이 작으면 쌓아 둔 양분이 적어 긴 겨울을 버티기 어렵습니다.'] },
+      vs: [
+        { id: 'big', n: '큰 몸집', f: .45, w: { food: -.8, frost: .4 }, pat: { scale: 1.12 } },
+        { id: 'small', n: '작은 몸집', f: .55, w: { food: .7, frost: -.4 }, pat: { scale: .92 } }] },
+    { id: 'band', n: '날개 끝 무늬', vs: [
+        { id: 'plain', n: '무늬 없는 날개 끝', f: .6 },
+        { id: 'spot', n: '점이 있는 날개 끝', f: .4, pat: { rc: { s: '#D8A860' } } },
+        { id: 'stripe', n: '줄이 있는 날개 끝', mut: 1, pat: { rc: { s: '#B06048' } }, born: '날개 끝의 무늬를 정하는 유전자에 돌연변이가 일어나, 날개 끝에 줄이 있는 나방이 태어났습니다.' }] }],
+  ev: {
+    birdsL: { k: 'sel', key: 'lichen', n: '새의 사냥', cat: '천적', title: '나방을 먹는 새가 늘었습니다', say: '박새와 울새가 이끼 낀 나무줄기를 하나하나 훑으며 나방을 찾습니다.', span: '새가 많았던 다섯 달 동안', end: '새가 줄었습니다', D: 5, m: 3, kill: [.3, .38], b: 1.0, on: { wing: 1 }, fx: 'pred' },
+    birdsS: { k: 'sel', key: 'soot', n: '새의 사냥', cat: '천적', title: '나방을 먹는 새가 늘었습니다', say: '박새와 울새가 검게 그을린 나무줄기를 하나하나 훑으며 나방을 찾습니다.', span: '새가 많았던 다섯 달 동안', end: '새가 줄었습니다', D: 5, m: 3, kill: [.3, .38], b: 1.0, on: { wing: 1 }, fx: 'pred' },
+    frost: { k: 'sel', key: 'frost', n: '혹한', cat: '추위', title: '땅속까지 얼어붙었습니다', say: '눈이 쌓이지 않은 채 맹추위가 이어져, 번데기가 있는 땅속까지 얼었습니다.', span: '땅이 얼어 있던 넉 달 동안', end: '언 땅이 녹았습니다', D: 4, m: 11, kill: [.34, .44], b: 1.2, on: { pupa: 1, size: .4 }, fx: 'snow' },
+    wet: { k: 'sel', key: 'wet', n: '긴 장마', cat: '장마', title: '긴 장마가 이어졌습니다', say: '비가 그치지 않아 숲의 흙이 물에 잠겼습니다.', span: '비가 이어진 넉 달 동안', end: '비가 그쳤습니다', D: 4, m: 8, kill: [.32, .42], b: 1.2, on: { pupa: 1 }, fx: 'rain' },
+    wasp: { k: 'sel', key: 'wasp', n: '기생벌 떼', cat: '천적', title: '기생벌이 크게 늘었습니다', say: '애벌레의 몸에 알을 낳는 기생벌이 숲을 뒤덮었습니다.', span: '기생벌이 많았던 넉 달 동안', end: '기생벌이 줄었습니다', D: 4, m: 6, kill: [.34, .44], b: 1.2, on: { guard: 1 }, fx: 'sick' },
+    leaf: { k: 'sel', key: 'food', n: '먹이 부족', cat: '먹이', title: '나뭇잎이 크게 모자랍니다', say: '봄 서리에 새잎이 얼어, 애벌레가 먹을 잎이 얼마 남지 않았습니다.', span: '잎이 모자란 넉 달 동안', end: '새잎이 돋았습니다', D: 4, m: 5, kill: [.32, .42], b: 1.2, on: { size: 1, guard: .5 }, fx: 'dim' },
+    storm: { k: 'luck', n: '폭풍', cat: '재해', title: '거센 폭풍이 몰아쳤습니다', say: '밤새 분 바람에 자작나무 수십 그루가 한꺼번에 쓰러집니다.', how: '나무가 쓰러지면서', kill: [.45, .6], fx: 'wind' },
+    fire: { k: 'luck', n: '산불', cat: '재해', title: '산불이 번졌습니다', say: '마른 낙엽에 붙은 불이 숲을 태우며 번지고 있습니다.', how: '불길이 숲을 휩쓸면서', kill: [.45, .6], fx: 'fire' }
+  },
+  sc: [
+    { id: 'factory', n: '공장이 들어선 숲', open: '하얀 이끼가 나무를 덮은 깨끗한 숲입니다. 날개가 밝은 나방이 대부분입니다.', init: { wing: { light: .85, mid: .15 } },
+      env: [{ n: '나무껍질이 밝은 시기', c: { lichen: .05 } }, { y: [14, 19], n: '나무껍질이 검은 시기', c: { soot: .09 }, f: ['soot'], t: '나무껍질이 검게 그을리기 시작했습니다', s: '가까운 곳에 들어선 공장의 매연으로 이끼가 죽고 나무껍질이 검어집니다.' }],
+      ev: [['birdsL', [6, 9]], ['birdsS', [32, 36]], ['storm', [44, 49]], ['birdsS', [56, 61]], ['frost', [69, 74]], ['fire', [86, 91]]], mut: [['wing.dark', [17, 20]], ['wing.dark', [22, 25]], ['wing.dark', [27, 30]], ['wing.dark', [37, 41]]] },
+    { id: 'clean', n: '공기가 맑아지는 숲', open: '공장 매연으로 나무껍질이 검은 숲입니다. 날개가 검은 나방이 가장 많습니다.', init: { wing: { light: .2, mid: .2, dark: .6 } },
+      env: [{ n: '나무껍질이 검은 시기', c: { soot: .015 }, f: ['soot'] }, { y: [9, 13], n: '나무껍질이 밝은 시기', c: { lichen: .045 }, t: '나무껍질이 다시 밝아지고 있습니다', s: '공장이 문을 닫아 공기가 맑아지고, 나무에 이끼가 돌아왔습니다.' }],
+      ev: [['birdsL', [17, 22]], ['leaf', [28, 31], .5], ['fire', [37, 42]], ['birdsL', [51, 56]], ['wasp', [66, 71]], ['storm', [83, 88]]], mut: [['band.stripe', [30, 50]]] },
+    { id: 'frost', n: '겨울이 매서워지는 숲', open: '겨울이 포근해, 번데기가 얕은 곳에 있어도 잘 견딥니다.', init: { pupa: { deep: .3, shallow: .7 }, wing: { light: .7, mid: .25, dark: .05 } },
+      env: [{ n: '겨울이 포근한 시기', c: { wet: .02 } }, { y: [10, 14], n: '겨울이 추운 시기', c: { frost: .05, lichen: .02 }, t: '겨울이 점점 매서워집니다', s: '눈이 적게 쌓여 땅이 깊은 곳까지 얼어붙습니다.' }],
+      ev: [['frost', [16, 20]], ['storm', [30, 35]], ['frost', [44, 49]], ['birdsL', [58, 62], .7], ['frost', [72, 77]], ['fire', [87, 92]]], mut: [['band.stripe', [25, 45]]] },
+    { id: 'wet', n: '비가 많아지는 숲', open: '물이 잘 빠지는 마른 숲이어서, 번데기가 깊은 곳에 많습니다.', init: { pupa: { deep: .6, shallow: .4 }, wing: { light: .65, mid: .3, dark: .05 } },
+      env: [{ n: '건조한 시기', c: { frost: .02 } }, { y: [9, 13], n: '비가 많은 시기', c: { wet: .05 }, t: '비가 점점 많이 내립니다', s: '숲 바닥의 흙이 마를 날이 없습니다.' }],
+      ev: [['wet', [15, 19]], ['fire', [29, 34]], ['wet', [43, 48]], ['leaf', [57, 62], .7], ['wet', [71, 76]], ['storm', [87, 92]]], mut: [['band.stripe', [35, 60]]] },
+    { id: 'wasps', n: '기생벌이 늘어난 숲', open: '기생벌이 드물어, 기생벌을 막지 못하는 나방이 대부분입니다.', init: { guard: { strong: .25, weak: .75 }, wing: { light: .7, mid: .25, dark: .05 } },
+      env: [{ n: '기생벌이 드문 시기', c: { food: .02 } }, { y: [8, 12], n: '기생벌이 많은 시기', c: { wasp: .05, lichen: .02 }, t: '기생벌이 나타났습니다', s: '남쪽에 살던 기생벌이 숲으로 퍼져 올라왔습니다.' }],
+      ev: [['wasp', [14, 18]], ['storm', [28, 33]], ['wasp', [42, 47]], ['leaf', [56, 61]], ['wasp', [70, 75]], ['fire', [86, 91]]], mut: [['band.stripe', [20, 40]]] },
+    { id: 'round', n: '매연이 왔다 간 숲', open: '이끼 낀 밝은 나무와 조금 그을린 나무가 섞인 숲입니다.', init: { wing: { light: .6, mid: .25, dark: .15 } },
+      env: [{ n: '나무껍질이 밝은 시기', c: { lichen: .04 } }, { y: [10, 14], n: '나무껍질이 검은 시기', c: { soot: .06 }, f: ['soot'], t: '나무껍질이 검게 그을리기 시작했습니다', s: '도시가 커지면서 매연이 숲까지 날아옵니다.' }, { y: [52, 58], n: '나무껍질이 다시 밝은 시기', c: { lichen: .06 }, t: '나무껍질이 다시 밝아지고 있습니다', s: '매연을 줄이는 법이 생겨 공기가 맑아졌습니다.' }],
+      ev: [['birdsS', [18, 23]], ['storm', [34, 39]], ['birdsL', [62, 67]], ['fire', [77, 82]], ['birdsL', [91, 95], .6]], mut: [['band.stripe', [25, 45]]] }],
+  src: ['Cook et al. (2012) Selective bird predation on the peppered moth, Biology Letters', "van't Hof et al. (2016) The industrial melanism mutation in British peppered moths is a transposable element, Nature", 'Cook & Saccheri (2013) The peppered moth and industrial melanism, Heredity']
+});
+
+DEF_SPECIES({
+  id: 'guppy', name: '구피', short: '구피', sci: 'Poecilia reticulata', biome: 'stream', hab: 'W', unit: '마리', place: '카리브해 트리니다드섬의 산골 개울',
+  damp: .93, bg: .8, life: { mat: 4, old: 10, max: 21, mY: .12, mA: .15, rmax: 1.2, breed: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], litter: 3 }, fast: true, predSprite: 'fishpred',
+  sprite: { pal: { b: '#8C9C88', o: '#E07A30', k: '#1E2420', t: '#7AB0C0', f: '#A8B8A4', e: '#101010' }, adult: [
+    '...ff..tt', '.bbbbb.tt', 'bebooobtt', '.bbbbbbt.', '..b.b....'], young: [
+    '.bbb.t', 'bebbbt', '.bbb..'] },
+  cond: {
+    pred: { n: '천적', when: '큰 물고기가 많을 때', env: '천적이 많은 환경' },
+    mate: { n: '짝짓기 경쟁', when: '짝을 두고 경쟁할 때', env: '천적이 드물어 짝짓기 경쟁이 중요한 환경' },
+    flow: { n: '거센 물살', when: '물살이 거셀 때', env: '물살이 거센 환경' },
+    dry: { n: '물 부족', when: '물이 줄어들 때', env: '물이 자주 줄어드는 환경' },
+    disease: { n: '기생충', when: '기생충이 퍼질 때', env: '기생충이 많은 환경' }
+  },
+  loci: [
+    { id: 'color', n: '몸 빛깔', r: {
+        pred: ['수수한 몸은 자갈 바닥에 섞여 눈에 잘 띄지 않습니다.', '화려한 몸은 큰 물고기의 눈에 잘 띕니다.'],
+        mate: ['암컷은 빛깔이 화려한 수컷을 더 많이 고릅니다.', '빛깔이 수수한 수컷은 암컷의 눈길을 끌기 어렵습니다.'] },
+      vs: [
+        { id: 'bright', n: '큰 주황 무늬', f: .3, w: { pred: -1, mate: 1 }, pat: { rc: { b: '#B08A58', o: '#FF8A2A' } } },
+        { id: 'small', n: '작은 주황 무늬', f: .4, w: { pred: 0, mate: .1 }, pat: { rows: ['...ff..tt', '.bbbbb.tt', 'bebbobbtt', '.bbbbbbt.', '..b.b....'] } },
+        { id: 'plain', n: '무늬 없는 몸', f: .3, w: { pred: .9, mate: -1 }, pat: { rc: { o: '#8C9C88', t: '#8FA8A0' } } },
+        { id: 'blue', n: '푸른 무늬', mut: 1, w: { pred: -.3, mate: 1.1 }, pat: { rc: { o: '#3E8FE0' } }, born: '몸 빛깔을 정하는 유전자에 돌연변이가 일어나, 푸른 무늬를 가진 구피가 태어났습니다.' }] },
+    { id: 'tail', n: '꼬리지느러미', r: {
+        flow: ['꼬리지느러미가 작으면 거센 물살에 덜 떠밀립니다.', '꼬리지느러미가 크면 거센 물살에 쉽게 떠밀립니다.'],
+        mate: ['암컷은 꼬리지느러미가 큰 수컷에게 더 끌립니다.', '꼬리지느러미가 작은 수컷은 암컷의 눈길을 덜 끕니다.'] },
+      vs: [
+        { id: 'big', n: '큰 꼬리지느러미', f: .3, w: { flow: -1, mate: .6 }, pat: { ov: { x: 8, y: -1, rows: ['tt', 'tt', 'tt', 'tt', 't.', 't.'], pal: {} } } },
+        { id: 'mid', n: '보통 꼬리지느러미', f: .45, w: { flow: 0 } },
+        { id: 'small', n: '작은 꼬리지느러미', f: .25, w: { flow: 1, mate: -.5 }, pat: { cutR: 1 } }] },
+    { id: 'shoal', n: '무리 짓는 습성', r: {
+        pred: ['여럿이 바짝 모이면 큰 물고기가 한 마리를 골라 잡기 어렵습니다.', '혼자 떨어져 있으면 큰 물고기에게 쉽게 잡힙니다.'],
+        disease: ['흩어져 지내면 기생충이 잘 옮지 않습니다.', '여럿이 바짝 모이면 기생충이 쉽게 옮습니다.'] },
+      vs: [
+        { id: 'tight', n: '바짝 모이는 습성', f: .55, w: { pred: .8, disease: -1 } },
+        { id: 'loose', n: '흩어지는 습성', f: .45, w: { pred: -.8, disease: 1 } }] },
+    { id: 'size', n: '몸집', r: {
+        dry: ['몸집이 작으면 먹이와 산소가 모자라도 버틸 수 있습니다.', '몸집이 크면 먹이와 산소가 많이 필요합니다.'],
+        mate: ['몸집이 크면 다른 수컷을 밀어내고 짝을 얻기 쉽습니다.', '몸집이 작으면 다른 수컷에게 밀려 짝을 얻기 어렵습니다.'] },
+      vs: [
+        { id: 'big', n: '큰 몸집', f: .45, w: { dry: -1, mate: .5 }, pat: { scale: 1.2 } },
+        { id: 'small', n: '작은 몸집', f: .55, w: { dry: .8, mate: -.3 }, pat: {} }] },
+    { id: 'fin', n: '등지느러미 색', vs: [
+        { id: 'clear', n: '투명한 등지느러미', f: .6 },
+        { id: 'black', n: '검은 등지느러미', f: .4, pat: { rc: { f: '#20242A' } } },
+        { id: 'yellow', n: '노란 등지느러미', mut: 1, pat: { rc: { f: '#F2D04E' } }, born: '등지느러미의 색을 정하는 유전자에 돌연변이가 일어나, 등지느러미가 노란 구피가 태어났습니다.' }] },
+    { id: 'slime', n: '몸의 점액', hid: 1, r: { disease: ['두꺼운 점액 때문에 기생충이 몸에 달라붙지 못합니다.', '점액이 얇으면 기생충이 몸에 쉽게 달라붙습니다.'] },
+      vs: [
+        { id: 'none', n: '얇은 점액', f: 1, w: { disease: -.05 } },
+        { id: 'thick', n: '두꺼운 점액', mut: 1, w: { disease: 1 }, born: '피부의 점액을 만드는 유전자에 돌연변이가 일어나, 점액이 두꺼운 구피가 태어났습니다.' }] }],
+  ev: {
+    cichlid: { k: 'sel', key: 'pred', n: '큰 물고기의 습격', cat: '천적', title: '큰 물고기가 거슬러 올라왔습니다', say: '구피를 잡아먹는 큰 물고기 떼가 아래쪽 강에서 개울로 들어왔습니다.', span: '큰 물고기가 머문 여섯 달 동안', end: '큰 물고기가 떠났습니다', D: 6, m: 6, kill: [.34, .42], b: 1.1, on: { color: 1, shoal: .7 }, fx: 'pred' },
+    parasite: { k: 'sel', key: 'disease', n: '기생충 유행', cat: '기생충', title: '기생충이 번졌습니다', say: '피부에 달라붙는 작은 기생충이 개울에 퍼지고 있습니다.', span: '기생충이 번진 다섯 달 동안', end: '기생충이 줄었습니다', D: 5, m: 1, kill: [.34, .44], b: 1.2, on: { shoal: 1, slime: 1 }, fx: 'sick' },
+    flow: { k: 'sel', key: 'flow', n: '거센 물살', cat: '물살', title: '개울물이 거세졌습니다', say: '우기가 길어져 개울이 불어나고 물살이 빨라졌습니다.', span: '물살이 거셌던 다섯 달 동안', end: '물살이 잔잔해졌습니다', D: 5, m: 6, kill: [.34, .42], b: 1.2, on: { tail: 1 }, fx: 'rain' },
+    dry: { k: 'sel', key: 'dry', n: '가뭄', cat: '가뭄', title: '가뭄으로 개울이 얕아졌습니다', say: '물이 줄어 좁은 웅덩이마다 구피가 빽빽하게 모였습니다.', span: '물이 모자란 다섯 달 동안', end: '비가 내려 물이 다시 불었습니다', D: 5, m: 0, kill: [.34, .44], b: 1.2, on: { size: 1 }, fx: 'dry' },
+    slide: { k: 'luck', n: '산사태', cat: '재해', title: '산사태가 개울을 덮쳤습니다', say: '큰비에 무너진 흙더미가 개울로 쏟아져 들어옵니다.', how: '흙더미가 개울을 메우면서', kill: [.45, .6], fx: 'avalanche' },
+    poolout: { k: 'luck', n: '낙석', cat: '재해', title: '큰 바위가 물길을 막았습니다', say: '절벽에서 굴러떨어진 바위가 개울을 막자, 그 아래쪽 웅덩이가 통째로 말라 갑니다.', how: '굴러떨어진 바위가 물길을 막아 아래쪽 웅덩이가 말르면서', kill: [.42, .56], fx: 'dryout' }
+  },
+  sc: [
+    { id: 'down', n: '천적이 들어온 개울', open: '폭포 위쪽이라 천적이 드문 개울입니다. 빛깔이 화려한 구피가 많습니다.', init: { color: { bright: .45, small: .35, plain: .2 } },
+      env: [{ n: '천적이 드문 시기', c: { mate: .05 }, k: 1.05 }, { y: [9, 13], n: '천적이 많은 시기', c: { pred: .06 }, k: .95, t: '큰 물고기가 개울에 들어왔습니다', s: '큰물에 폭포가 무너져, 아래쪽 강의 천적이 올라올 수 있게 되었습니다.' }],
+      ev: [['cichlid', [15, 19]], ['slide', [29, 34]], ['cichlid', [43, 48]], ['flow', [57, 62]], ['cichlid', [71, 76]], ['poolout', [87, 92]]], mut: [['fin.yellow', [20, 40]]] },
+    { id: 'up', n: '천적이 사라진 개울', open: '큰 물고기가 많은 개울입니다. 눈에 잘 띄지 않는 구피가 대부분입니다.', init: { color: { bright: .15, small: .35, plain: .5 }, shoal: { tight: .7, loose: .3 } },
+      env: [{ n: '천적이 많은 시기', c: { pred: .04 }, k: .95 }, { y: [10, 14], n: '천적이 사라진 시기', c: { mate: .07 }, k: 1.1, t: '큰 물고기가 사라졌습니다', s: '바위가 무너져 물길이 막히면서, 천적이 더는 올라오지 못합니다.' }],
+      ev: [['cichlid', [5, 8]], ['poolout', [22, 27]], ['parasite', [37, 42]], ['dry', [52, 57]], ['slide', [67, 72]], ['parasite', [84, 89]]], mut: [['color.blue', [18, 26]], ['color.blue', [32, 40]], ['color.blue', [48, 56]]] },
+    { id: 'flow', n: '물살이 거세지는 개울', open: '물이 잔잔해, 꼬리지느러미가 큰 구피도 많습니다.', init: { tail: { big: .4, mid: .4, small: .2 } },
+      env: [{ n: '물이 잔잔한 시기', c: { mate: .04 } }, { y: [8, 12], n: '물살이 거센 시기', c: { flow: .06 }, t: '개울의 물살이 점점 거세집니다', s: '위쪽 숲의 나무가 베어져, 비가 오면 물이 한꺼번에 쏟아져 내려옵니다.' }],
+      ev: [['flow', [14, 18]], ['slide', [28, 33]], ['flow', [42, 47]], ['parasite', [56, 61]], ['flow', [70, 75]], ['poolout', [86, 91]]], mut: [['fin.yellow', [35, 55]]] },
+    { id: 'dry', n: '물이 줄어드는 개울', open: '물이 깊고 먹이가 넉넉해, 몸집이 큰 구피가 많습니다.', init: { size: { big: .6, small: .4 } },
+      env: [{ n: '물이 넉넉한 시기', c: { mate: .04 }, k: 1.05 }, { y: [9, 13], n: '물이 적은 시기', c: { dry: .06 }, k: .9, t: '개울물이 점점 줄어듭니다', s: '건기가 길어져 개울이 군데군데 끊깁니다.' }],
+      ev: [['dry', [15, 19]], ['poolout', [29, 34]], ['dry', [43, 48]], ['cichlid', [57, 62], .7], ['dry', [71, 76]], ['slide', [87, 92]]], mut: [['fin.yellow', [25, 50]]] },
+    { id: 'parasite', n: '기생충이 퍼진 개울', open: '천적을 피해 바짝 모여 다니는 구피가 많습니다.', init: { shoal: { tight: .65, loose: .35 } },
+      env: [{ n: '기생충이 드문 시기', c: { pred: .02 } }, { y: [8, 12], n: '기생충이 많은 시기', c: { disease: .06 }, t: '낯선 기생충이 들어왔습니다', s: '누군가 놓아준 관상어가 새로운 기생충을 옮겨 왔습니다.' }],
+      ev: [['parasite', [14, 18]], ['slide', [28, 33]], ['parasite', [42, 47]], ['cichlid', [56, 61]], ['parasite', [70, 75]], ['poolout', [86, 91]]], mut: [['slime.thick', [20, 26]], ['slime.thick', [34, 40]], ['slime.thick', [50, 54]]] },
+    { id: 'mixed', n: '변덕스러운 개울', open: '천적도, 기생충도, 가뭄도 이따금 찾아오는 흔한 산골 개울입니다.',
+      env: [{ n: '평온한 시기', c: { mate: .02, pred: .02 } }],
+      ev: [['cichlid', [8, 13]], ['poolout', [22, 27]], ['flow', [36, 41]], ['dry', [50, 55]], ['slide', [64, 69]], ['parasite', [79, 84]], ['cichlid', [92, 95], .5]], mut: [['color.blue', [28, 38]], ['fin.yellow', [56, 66]]] }],
+  src: ['Endler (1980) Natural selection on color patterns in Poecilia reticulata, Evolution', 'Reznick et al. (1997) Evaluation of the rate of evolution in natural populations of guppies, Science', 'Magurran (2005) Evolutionary Ecology: The Trinidadian Guppy, Oxford UP']
+});
+
+DEF_SPECIES({
+  id: 'finch', name: '중간땅핀치', short: '핀치', sci: 'Geospiza fortis', biome: 'volcanic', hab: 'L', unit: '마리', place: '갈라파고스 제도의 작은 화산섬',
+  life: { mat: 11, old: 84, max: 160, mY: .38, mA: .2, rmax: .45, breed: [1, 2, 3], litter: 3 }, predSprite: 'raptor',
+  sprite: { pal: { k: '#1E1E1E', b: '#8A8A7E', e: '#C8C8C0', m: '#8A8A7E' }, adult: [
+    '...kkk..', '..kkkkkb', '..kkekbm', '.kkkkkk.', 'kkkkkk..', '..k.k...'], young: [
+    '..kkk.', '.kkekm', 'kkkkk.', '.k.k..'] },
+  cond: {
+    drought: { n: '가뭄', when: '가뭄으로 단단한 씨앗만 남았을 때', env: '가뭄이 잦아 단단한 씨앗만 남는 환경' },
+    wet: { n: '많은 비', when: '비가 많아 작은 씨앗이 넘칠 때', env: '비가 많아 작은 씨앗이 넘치는 환경' },
+    rival: { n: '큰땅핀치', when: '큰땅핀치와 씨앗을 두고 다툴 때', env: '큰땅핀치와 함께 사는 환경' },
+    rock: { n: '검은 바위', when: '쇠부엉이가 많을 때', env: '검은 바위가 드러나고 쇠부엉이가 많은 환경' },
+    parasite: { n: '기생파리', when: '기생파리가 많을 때', env: '기생파리가 많은 환경' },
+    pox: { n: '조류 두창', when: '조류 두창이 돌 때', env: '조류 두창이 자주 도는 환경' }
+  },
+  loci: [
+    { id: 'beak', n: '부리', r: {
+        drought: ['크고 깊은 부리로는 단단한 씨앗도 깨 먹을 수 있습니다.', '작은 부리로는 단단한 씨앗을 깨지 못합니다.'],
+        wet: ['작고 가는 부리로는 작은 씨앗을 빨리 주워 먹을 수 있습니다.', '큰 부리로는 작은 씨앗을 주워 먹기 어렵습니다.'],
+        rival: ['부리가 작으면 큰땅핀치가 먹지 않는 작은 씨앗을 먹습니다.', '부리가 크면 큰땅핀치와 같은 씨앗을 두고 다투게 됩니다.'] },
+      vs: [
+        { id: 'big', n: '크고 깊은 부리', f: .25, w: { drought: 1, wet: -.7, rival: -1 }, pat: { ov: { x: 7, y: 1, rows: ['bb', 'mb', 'b.'], pal: {} } } },
+        { id: 'mid', n: '중간 크기 부리', f: .5, w: { drought: -.1 } },
+        { id: 'small', n: '작고 가는 부리', f: .25, w: { drought: -1, wet: .8, rival: .9 }, pat: { rows: ['...kkk..', '..kkkkk.', '..kkekkm', '.kkkkkk.', 'kkkkkk..', '..k.k...'] } },
+        { id: 'long', n: '길고 뾰족한 부리', mut: 1, w: { drought: .9, wet: .1, rival: .7 }, why: { drought: ['길고 뾰족한 부리로는 선인장 속까지 파먹을 수 있습니다.', ''], rival: ['길고 뾰족한 부리로는 큰땅핀치가 먹지 못하는 선인장을 먹습니다.', ''] }, pat: { ov: { x: 7, y: 2, rows: ['mbb'], pal: {} } }, born: '부리 모양을 정하는 유전자에 돌연변이가 일어나, 부리가 길고 뾰족한 핀치가 태어났습니다.' }] },
+    { id: 'plume', n: '깃털 색', r: { rock: ['검은 깃털은 검은 바위에 섞여 쇠부엉이의 눈에 잘 띄지 않습니다.', '갈색 깃털은 검은 바위 위에서 쇠부엉이의 눈에 잘 띕니다.'], wet: ['갈색 깃털은 우거진 풀숲에 섞여 눈에 잘 띄지 않습니다.', '검은 깃털은 우거진 풀숲에서 눈에 잘 띕니다.'] },
+      vs: [
+        { id: 'black', n: '검은 깃털', f: .5, w: { rock: .9, wet: -.2 } },
+        { id: 'brown', n: '갈색 얼룩 깃털', f: .5, w: { rock: -.9, wet: .2 }, pat: { rc: { k: '#6A5238' } } }] },
+    { id: 'preen', n: '깃털 다듬는 습성', r: {
+        parasite: ['깃털을 자주 다듬으면 몸에 붙은 기생파리를 떼어 낼 수 있습니다.', '깃털을 잘 다듬지 않으면 기생파리가 몸에 쌓입니다.'],
+        drought: ['깃털 다듬는 시간을 줄이고 먹이를 더 오래 찾을 수 있습니다.', '깃털을 다듬느라 먹이를 찾을 시간이 모자랍니다.'] },
+      vs: [
+        { id: 'often', n: '깃털을 자주 다듬는 습성', f: .4, w: { parasite: 1, drought: -.3 } },
+        { id: 'rare', n: '깃털을 잘 다듬지 않는 습성', f: .6, w: { parasite: -.8, drought: .2 } }] },
+    { id: 'immune', n: '조류 두창에 버티는 힘', r: {
+        pox: ['조류 두창에 걸려도 가볍게 앓고 낫습니다.', '조류 두창에 걸리면 심하게 앓습니다.'],
+        drought: ['병을 막는 데 쓸 힘을 먹이를 찾는 데 쓸 수 있습니다.', '병을 막는 데 힘을 쓰느라 굶주림에 약합니다.'] },
+      vs: [
+        { id: 'strong', n: '두창에 강한 몸', f: .35, w: { pox: 1, drought: -.25 } },
+        { id: 'weak', n: '두창에 약한 몸', f: .65, w: { pox: -.7, drought: .15 } }] },
+    { id: 'mouth', n: '입속 색', vs: [
+        { id: 'pink', n: '분홍색 입속', f: .7 },
+        { id: 'yellow', n: '노란색 입속', f: .3, pat: { rc: { m: '#F2C94C' } } },
+        { id: 'orange', n: '주황색 입속', mut: 1, pat: { rc: { m: '#E87A3A' } }, born: '입속의 색을 정하는 유전자에 돌연변이가 일어나, 입속이 주황색인 핀치가 태어났습니다.' }] }],
+  ev: {
+    drought: { k: 'sel', key: 'drought', n: '가뭄', cat: '가뭄', title: '긴 가뭄이 들었습니다', say: '비가 오지 않아 작은 씨앗은 바닥나고, 크고 단단한 씨앗만 남았습니다.', span: '가뭄이 이어진 1년 반 동안', end: '마침내 비가 내렸습니다', D: 18, m: 3, kill: [.36, .48], b: 1.3, on: { beak: 1, preen: .5, immune: .5 }, fx: 'dry' },
+    elnino: { k: 'sel', key: 'wet', n: '엘니뇨', cat: '많은 비', title: '엘니뇨로 비가 쏟아졌습니다', say: '여덟 달째 큰비가 내려 풀이 우거지고, 바닥에는 작은 씨앗만 가득합니다.', span: '비가 쏟아진 여덟 달 동안', end: '비가 그쳤습니다', D: 8, m: 0, kill: [.26, .34], b: 1.4, on: { beak: 1, plume: .5 }, fx: 'rain' },
+    rival: { k: 'sel', key: 'rival', n: '큰땅핀치와의 먹이 다툼', cat: '경쟁', title: '큰땅핀치가 씨앗을 차지했습니다', say: '부리가 훨씬 큰 큰땅핀치가 단단한 씨앗을 거의 다 먹어 치웁니다.', span: '먹이 다툼이 이어진 1년 동안', end: '먹이 다툼이 잦아들었습니다', D: 12, m: 4, kill: [.32, .42], b: 1.4, on: { beak: 1 }, fx: 'dim' },
+    owl: { k: 'sel', key: 'rock', n: '쇠부엉이 습격', cat: '천적', title: '쇠부엉이가 늘었습니다', say: '풀이 말라 드러난 검은 바위 위를 쇠부엉이가 낮게 날며 핀치를 노립니다.', span: '쇠부엉이가 많았던 열 달 동안', end: '쇠부엉이가 줄었습니다', D: 10, m: 5, kill: [.3, .38], b: 1.3, on: { plume: 1 }, fx: 'pred' },
+    fly: { k: 'sel', key: 'parasite', n: '기생파리 유행', cat: '기생충', title: '기생파리가 들끓습니다', say: '피를 빠는 기생파리가 둥지와 깃털 속에 가득합니다.', span: '기생파리가 들끓은 여섯 달 동안', end: '기생파리가 줄었습니다', D: 6, m: 1, kill: [.3, .4], b: 1.3, on: { preen: 1 }, fx: 'sick' },
+    pox: { k: 'sel', key: 'pox', n: '조류 두창 유행', cat: '전염병', title: '조류 두창이 번졌습니다', say: '모기가 옮기는 병이 섬의 새들 사이에 퍼지고 있습니다.', span: '병이 번진 여덟 달 동안', end: '병이 잦아들었습니다', D: 8, m: 2, kill: [.32, .42], b: 1.3, on: { immune: 1 }, fx: 'sick' },
+    eruption: { k: 'luck', n: '화산 분화', cat: '재해', title: '화산이 분화했습니다', say: '뜨거운 화산재와 용암이 섬 한쪽을 뒤덮습니다.', how: '화산재와 용암이 섬 한쪽을 덮쳐', kill: [.45, .58], fx: 'fire' },
+    wave: { k: 'luck', n: '해일', cat: '재해', title: '해일이 밀려왔습니다', say: '먼바다에서 일어난 지진으로 거대한 물결이 섬을 덮칩니다.', how: '바닷물이 섬의 낮은 땅을 휩쓸면서', kill: [.42, .55], fx: 'water' }
+  },
+  sc: [
+    { id: 'drying', n: '가뭄이 잦아지는 섬', open: '비가 알맞게 내려 크고 작은 씨앗이 고루 있습니다.', init: { beak: { big: .2, mid: .5, small: .3 } },
+      env: [{ n: '비가 알맞은 시기', c: { wet: .1 } }, { y: [8, 12], n: '가뭄이 잦은 시기', c: { drought: .18 }, k: .9, f: ['dry'], t: '가뭄이 잦아지고 있습니다', s: '우기가 짧아져 작은 씨앗이 금세 바닥납니다.' }],
+      ev: [['drought', [13, 17]], ['eruption', [27, 32]], ['drought', [40, 45]], ['pox', [54, 59], .7], ['drought', [68, 73]], ['wave', [85, 90]]], mut: [['beak.long', [19, 24]], ['beak.long', [34, 38]], ['mouth.orange', [50, 60]]] },
+    { id: 'rival', n: '큰땅핀치가 찾아온 섬', open: '경쟁할 다른 핀치가 없어, 부리가 큰 핀치도 단단한 씨앗을 넉넉히 먹습니다.', init: { beak: { big: .4, mid: .4, small: .2 } },
+      env: [{ n: '경쟁이 없는 시기', c: { drought: .08 } }, { y: [9, 13], n: '큰땅핀치와 함께 사는 시기', c: { rival: .2 }, k: .9, t: '큰땅핀치가 섬에 들어왔습니다', s: '부리가 훨씬 큰 핀치 무리가 이웃 섬에서 날아와 자리를 잡았습니다.' }],
+      ev: [['rival', [15, 19]], ['wave', [29, 34]], ['rival', [43, 48]], ['owl', [57, 62]], ['rival', [71, 76]], ['eruption', [87, 92]]], mut: [['beak.long', [22, 27]], ['mouth.orange', [45, 60]]] },
+    { id: 'wet', n: '비가 많아지는 섬', open: '긴 가뭄을 겪고 난 뒤라, 부리가 큰 핀치가 많습니다.', init: { beak: { big: .45, mid: .4, small: .15 } },
+      env: [{ n: '메마른 시기', c: { drought: .06 }, f: ['dry'] }, { y: [7, 11], n: '비가 많은 시기', c: { wet: .2 }, k: 1.1, t: '섬에 비가 많이 내립니다', s: '풀이 우거지고 작은 씨앗이 넘쳐 납니다.' }],
+      ev: [['elnino', [13, 17]], ['eruption', [27, 32]], ['elnino', [40, 45]], ['fly', [53, 58]], ['elnino', [67, 72]], ['wave', [85, 90]]], mut: [['mouth.orange', [20, 45]]] },
+    { id: 'swing', n: '가뭄과 큰비가 오가는 섬', open: '몇 년마다 가뭄과 엘니뇨가 번갈아 찾아오는 섬입니다.',
+      env: [{ n: '날씨가 들쭉날쭉한 시기', c: { drought: .05 } }],
+      ev: [['drought', [7, 11]], ['elnino', [19, 24]], ['wave', [32, 37]], ['drought', [46, 51]], ['pox', [60, 65]], ['drought', [74, 79]], ['elnino', [89, 94]]], mut: [['beak.long', [26, 31]], ['mouth.orange', [55, 65]]] },
+    { id: 'sick', n: '병과 기생파리가 들어온 섬', open: '사람이 살지 않아 낯선 병이나 기생충이 없던 섬입니다.', init: { preen: { often: .3, rare: .7 }, immune: { strong: .3, weak: .7 } },
+      env: [{ n: '병이 드문 시기', c: {} }, { y: [6, 10], n: '병과 기생충이 많은 시기', c: { parasite: .12, pox: .08 }, t: '배를 타고 낯선 벌레가 들어왔습니다', s: '사람의 배를 따라 기생파리와 모기가 섬에 퍼졌습니다.' }],
+      ev: [['fly', [11, 15]], ['eruption', [25, 30]], ['pox', [38, 43]], ['fly', [52, 57]], ['drought', [65, 70]], ['pox', [79, 84]], ['wave', [92, 95], .6]], mut: [['mouth.orange', [30, 50]]] },
+    { id: 'owls', n: '쇠부엉이가 사는 섬', open: '풀이 우거져 몸을 숨길 곳이 많고, 깃털이 갈색인 핀치가 많습니다.', init: { plume: { black: .35, brown: .65 } },
+      env: [{ n: '풀이 우거진 시기', c: { wet: .1 } }, { y: [9, 13], n: '바위가 드러난 시기', c: { rock: .15, drought: .05 }, f: ['dry'], t: '풀이 말라 검은 바위가 드러났습니다', s: '숨을 곳이 줄어든 섬에 쇠부엉이가 자주 나타납니다.' }],
+      ev: [['owl', [15, 19]], ['wave', [29, 34]], ['owl', [43, 48]], ['drought', [57, 62]], ['owl', [71, 76]], ['eruption', [87, 92]]], mut: [['mouth.orange', [25, 45]]] }],
+  src: ['Boag & Grant (1981) Intense natural selection in a population of Darwin\'s finches, Science', 'Grant & Grant (2006) Evolution of character displacement in Darwin\'s finches, Science', 'Enbody et al. (2021) A multispecies BCO2 beak color polymorphism in the Darwin\'s finch radiation, Current Biology']
+});
+
+DEF_SPECIES({
+  id: 'clover', name: '흰토끼풀', short: '토끼풀', sci: 'Trifolium repens', biome: 'lawn', hab: 'LSP', unit: '포기', place: '도시 공원의 잔디밭', sexless: true, still: true,
+  life: { mat: 10, old: 60, max: 110, mY: .32, mA: .22, rmax: .5, breed: [6, 7, 8], litter: 3 }, predSprite: 'snail',
+  sprite: { pal: { l: '#4E8A4A', v: '#B8D8A8', s: '#3A6A36', f: '#E8E4D8' }, adult: [
+    '..ll.ll..', '.llvllvl.', '.llllll..', '...lvl...', '...lll.f.', '....s.fff', '....s..s.', '...sss.s.'], young: [
+    '.l.l.', 'lvlvl', '..s..', '.sss.'] },
+  cond: {
+    snail: { n: '달팽이', when: '달팽이가 많을 때', env: '달팽이가 많은 환경' },
+    frost: { n: '추위', when: '서리가 심할 때', env: '서리가 잦은 추운 환경' },
+    drought: { n: '가뭄', when: '가물 때', env: '가뭄이 잦은 환경' },
+    wet: { n: '젖은 땅', when: '땅이 물에 잠길 때', env: '물이 잘 빠지지 않는 환경' },
+    mow: { n: '잔디 깎기', when: '잔디를 자주 깎을 때', env: '잔디를 자주 깎는 환경' },
+    shade: { n: '그늘', when: '주변 풀이 웃자랄 때', env: '주변 풀이 높이 자라 그늘진 환경' },
+    mildew: { n: '흰가루병', when: '흰가루병이 돌 때', env: '흰가루병이 자주 도는 환경' }
+  },
+  loci: [
+    { id: 'poison', n: '잎의 독', r: {
+        snail: ['잎에서 나오는 독 때문에 달팽이가 잘 먹지 않습니다.', '잎에 독이 없으면 달팽이가 마음껏 갉아 먹습니다.'],
+        frost: ['독이 없는 잎은 얼었다 녹아도 덜 상합니다.', '얼어서 터진 잎에서 독이 새어 나와 스스로를 해칩니다.'] },
+      vs: [
+        { id: 'make', n: '독을 만드는 잎', f: .45, w: { snail: 1, frost: -1 } },
+        { id: 'none', n: '독이 없는 잎', f: .55, w: { snail: -.8, frost: .8 } }] },
+    { id: 'stalk', n: '잎자루 길이', r: {
+        shade: ['잎자루가 길면 다른 풀 위로 잎을 펼쳐 햇빛을 받을 수 있습니다.', '잎자루가 짧으면 다른 풀에 가려 햇빛을 받지 못합니다.'],
+        mow: ['잎자루가 짧으면 잔디 깎는 기계의 날이 닿지 않습니다.', '잎자루가 길면 잔디를 깎을 때마다 잎이 잘려 나갑니다.'] },
+      vs: [
+        { id: 'long', n: '긴 잎자루', f: .3, w: { shade: 1, mow: -1 }, pat: { ov: { x: 3, y: 8, rows: ['.s.', '.s.', 'sss'], pal: {} } } },
+        { id: 'mid', n: '보통 잎자루', f: .45, w: {} },
+        { id: 'short', n: '짧은 잎자루', f: .25, w: { shade: -1, mow: 1 }, pat: { rows: ['..ll.ll..', '.llvllvl.', '.llllll..', '...lvl.f.', '...lllfff', '...sss.s.'] } }] },
+    { id: 'root', n: '뿌리 깊이', r: {
+        drought: ['뿌리가 깊으면 땅속 깊은 곳의 물을 빨아들일 수 있습니다.', '뿌리가 얕으면 겉흙이 마를 때 함께 시듭니다.'],
+        wet: ['뿌리가 얕으면 땅이 물에 잠겨도 숨을 쉴 수 있습니다.', '뿌리가 깊으면 땅이 물에 잠길 때 썩기 쉽습니다.'] },
+      vs: [
+        { id: 'deep', n: '깊은 뿌리', f: .4, w: { drought: 1, wet: -.9 } },
+        { id: 'shallow', n: '얕은 뿌리', f: .6, w: { drought: -.8, wet: .7 } }] },
+    { id: 'guard', n: '흰가루병에 버티는 힘', r: {
+        mildew: ['잎에 곰팡이가 붙어도 잘 번지지 않습니다.', '잎에 곰팡이가 붙으면 금세 번집니다.'],
+        shade: ['병을 막는 데 쓸 양분으로 잎을 더 키울 수 있습니다.', '병을 막는 데 양분을 쓰느라 그늘에서는 잘 자라지 못합니다.'] },
+      vs: [
+        { id: 'strong', n: '흰가루병에 강한 잎', f: .35, w: { mildew: 1, shade: -.4 } },
+        { id: 'weak', n: '흰가루병에 약한 잎', f: .65, w: { mildew: -.7, shade: .2 } }] },
+    { id: 'mark', n: '잎 무늬', vs: [
+        { id: 'v', n: '흰 무늬가 있는 잎', f: .65 },
+        { id: 'none', n: '무늬가 없는 잎', f: .35, pat: { rc: { v: '#4E8A4A' } } },
+        { id: 'red', n: '붉은 무늬가 있는 잎', mut: 1, pat: { rc: { v: '#C05A4A' } }, born: '잎의 무늬를 정하는 유전자에 돌연변이가 일어나, 잎에 붉은 무늬가 있는 싹이 텄습니다.' }] },
+    { id: 'pigment', n: '잎 색', hid: 1, r: { frost: ['자줏빛 색소가 서리로부터 잎을 지켜 줍니다.', '잎을 지켜 줄 색소가 없습니다.'], shade: ['초록 잎은 약한 빛으로도 양분을 만들 수 있습니다.', '자줏빛 잎은 그늘에서 양분을 적게 만듭니다.'] },
+      vs: [
+        { id: 'green', n: '초록 잎', f: 1, w: { frost: -.05, shade: .05 } },
+        { id: 'purple', n: '자줏빛 잎', mut: 1, w: { frost: 1, shade: -.5 }, pat: { rc: { l: '#7A4A7E' } }, born: '잎의 색소를 만드는 유전자에 돌연변이가 일어나, 잎이 자줏빛인 싹이 텄습니다.' }] }],
+  ev: {
+    snail: { k: 'sel', key: 'snail', n: '달팽이 떼', cat: '초식동물', title: '달팽이가 크게 늘었습니다', say: '비가 잦은 봄이 지나자 달팽이와 민달팽이가 풀밭을 뒤덮었습니다.', span: '달팽이가 많았던 다섯 달 동안', end: '달팽이가 줄었습니다', D: 5, m: 3, kill: [.32, .4], b: 1.2, on: { poison: 1 }, fx: 'pred' },
+    frost: { k: 'sel', key: 'frost', n: '혹한', cat: '추위', title: '혹한이 찾아왔습니다', say: '눈도 없이 매서운 추위가 이어져 잎이 밤마다 얼었다 녹기를 되풀이합니다.', span: '혹한이 이어진 넉 달 동안', end: '혹한이 물러갔습니다', D: 4, m: 11, kill: [.32, .42], b: 1.2, on: { poison: 1, pigment: 1 }, fx: 'snow' },
+    drought: { k: 'sel', key: 'drought', n: '가뭄', cat: '가뭄', title: '가뭄이 들었습니다', say: '여름 내내 비가 오지 않아 풀밭의 흙이 갈라졌습니다.', span: '가뭄이 이어진 다섯 달 동안', end: '마침내 비가 내렸습니다', D: 5, m: 4, kill: [.34, .44], b: 1.3, on: { root: 1 }, fx: 'dry' },
+    wet: { k: 'sel', key: 'wet', n: '긴 장마', cat: '장마', title: '긴 장마가 이어졌습니다', say: '석 달째 비가 내려 풀밭에 물이 빠지지 않습니다.', span: '장마가 이어진 석 달 동안', end: '비가 그쳤습니다', D: 3, m: 5, kill: [.3, .4], b: 1.3, on: { root: 1 }, fx: 'rain' },
+    mow: { k: 'sel', key: 'mow', n: '잦은 잔디 깎기', cat: '사람', title: '잔디를 자주 깎기 시작했습니다', say: '공원을 새로 단장하면서 일주일에 두 번씩 잔디를 짧게 깎습니다.', span: '잔디를 자주 깎은 여덟 달 동안', end: '잔디를 깎는 날이 줄었습니다', D: 8, m: 3, kill: [.3, .38], b: 1.3, on: { stalk: 1 }, fx: 'wind' },
+    shade: { k: 'sel', key: 'shade', n: '웃자란 풀', cat: '경쟁', title: '주변 풀이 높이 자랐습니다', say: '풀밭을 돌보지 않아 억센 풀이 무릎까지 자라 햇빛을 가립니다.', span: '풀이 웃자란 여덟 달 동안', end: '웃자란 풀이 시들었습니다', D: 8, m: 3, kill: [.3, .38], b: 1.3, on: { stalk: 1, guard: .5, pigment: .5 }, fx: 'dim' },
+    mildew: { k: 'sel', key: 'mildew', n: '흰가루병 유행', cat: '전염병', title: '흰가루병이 번졌습니다', say: '잎을 하얗게 뒤덮는 곰팡이가 풀밭에 퍼지고 있습니다.', span: '병이 번진 다섯 달 동안', end: '병이 잦아들었습니다', D: 5, m: 8, kill: [.32, .42], b: 1.3, on: { guard: 1 }, fx: 'sick' },
+    works: { k: 'luck', n: '공원 공사', cat: '재해', title: '공원에서 공사가 벌어졌습니다', say: '굴착기가 들어와 풀밭 한쪽을 갈아엎고 있습니다.', how: '굴착기가 풀밭을 갈아엎으면서', kill: [.42, .56], fx: 'avalanche' },
+    flood: { k: 'luck', n: '물난리', cat: '재해', title: '강물이 공원을 덮쳤습니다', say: '둑이 무너져 흙탕물이 풀밭으로 쏟아져 들어옵니다.', how: '흙탕물이 풀밭을 쓸어 가면서', kill: [.42, .55], fx: 'water' }
+  },
+  sc: [
+    { id: 'cold', n: '겨울이 추워지는 공원', open: '겨울이 포근하고 달팽이가 많아, 잎에서 독을 만드는 토끼풀이 많습니다.', init: { poison: { make: .65, none: .35 } },
+      env: [{ n: '겨울이 포근한 시기', c: { snail: .12 } }, { y: [8, 12], n: '겨울이 추운 시기', c: { frost: .2 }, t: '겨울이 점점 추워집니다', s: '서리가 일찍 내리고 봄까지 땅이 얼어 있습니다.' }],
+      ev: [['frost', [13, 17]], ['works', [26, 31]], ['frost', [39, 44]], ['drought', [52, 57]], ['frost', [66, 71]], ['flood', [84, 89]]], mut: [['pigment.purple', [19, 25]], ['pigment.purple', [33, 38]], ['mark.red', [50, 62]]] },
+    { id: 'snail', n: '달팽이가 늘어난 공원', open: '겨울이 추워 달팽이가 적었고, 잎에 독이 없는 토끼풀이 많습니다.', init: { poison: { make: .3, none: .7 } },
+      env: [{ n: '달팽이가 적은 시기', c: { frost: .1 } }, { y: [9, 13], n: '달팽이가 많은 시기', c: { snail: .2 }, t: '달팽이가 점점 많아집니다', s: '도시가 따뜻해져 달팽이가 겨울에도 잘 죽지 않습니다.' }],
+      ev: [['snail', [14, 18]], ['flood', [28, 33]], ['snail', [41, 46]], ['mow', [55, 60]], ['snail', [69, 74]], ['works', [86, 91]]], mut: [['mark.red', [25, 45]]] },
+    { id: 'mow', n: '잔디를 자주 깎는 공원', open: '돌보는 사람이 없어 풀이 높이 자랍니다. 잎자루가 긴 토끼풀이 많습니다.', init: { stalk: { long: .45, mid: .4, short: .15 } },
+      env: [{ n: '풀이 높이 자란 시기', c: { shade: .12 } }, { y: [8, 12], n: '잔디를 짧게 깎는 시기', c: { mow: .2 }, t: '공원을 돌보기 시작했습니다', s: '관리인이 와서 풀밭을 짧게 깎습니다.' }],
+      ev: [['mow', [13, 17]], ['flood', [26, 31]], ['mow', [39, 44]], ['mildew', [53, 58]], ['mow', [67, 72]], ['works', [85, 90]]], mut: [['mark.red', [20, 40]]] },
+    { id: 'wild', n: '돌보지 않는 공원', open: '잔디를 자주 깎는 공원이어서, 잎자루가 짧은 토끼풀이 많습니다.', init: { stalk: { long: .15, mid: .4, short: .45 } },
+      env: [{ n: '잔디를 짧게 깎는 시기', c: { mow: .1 } }, { y: [7, 11], n: '풀이 높이 자란 시기', c: { shade: .2 }, t: '풀밭을 더는 깎지 않습니다', s: '공원이 문을 닫아 억센 풀이 마음대로 자랍니다.' }],
+      ev: [['shade', [12, 16]], ['works', [26, 31]], ['shade', [39, 44]], ['snail', [53, 58]], ['shade', [67, 72]], ['flood', [85, 90]]], mut: [['mark.red', [30, 55]]] },
+    { id: 'dry', n: '메말라 가는 공원', open: '비가 알맞게 내려, 뿌리가 얕은 토끼풀도 잘 자랍니다.', init: { root: { deep: .3, shallow: .7 } },
+      env: [{ n: '비가 알맞은 시기', c: { wet: .08 } }, { y: [8, 12], n: '가뭄이 잦은 시기', c: { drought: .2 }, k: .9, f: ['dry'], t: '여름마다 가뭄이 들고 있습니다', s: '도시의 열기로 땅이 빨리 마릅니다.' }],
+      ev: [['drought', [13, 17]], ['flood', [27, 32]], ['drought', [40, 45]], ['wet', [54, 59]], ['drought', [68, 73]], ['works', [86, 91]]], mut: [['mark.red', [22, 42]]] },
+    { id: 'disasters', n: '공사가 잦은 공원', open: '강가에 있는 오래된 공원입니다. 도시가 커지면서 공사가 잦습니다.',
+      env: [{ n: '평온한 시기', c: { snail: .04, shade: .04 } }],
+      ev: [['works', [8, 13]], ['mildew', [22, 27]], ['flood', [36, 41]], ['frost', [50, 55]], ['works', [64, 69]], ['drought', [78, 83]], ['flood', [91, 95], .6]], mut: [['mark.red', [15, 28]], ['mark.red', [46, 60]]] }],
+  src: ['Santangelo et al. (2022) Global urban environmental change drives adaptation in white clover, Science', 'Daday (1954) Gene frequencies in wild populations of Trifolium repens, Heredity', 'Kooyers & Olsen (2012) Rapid evolution of an adaptive cyanogenesis cline, Molecular Ecology']
+});
+
+'use strict';
+/* ===== 난수와 시드 ===== */
+function xmur3(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return function () { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return (h ^= h >>> 16) >>> 0; }; }
+function sfc32(a, b, c, d) { return function () { a >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0; let t = (a + b) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); d = (d + 1) | 0; t = (t + d) | 0; c = (c + t) | 0; return (t >>> 0) / 4294967296; }; }
+function makeRng(seed, stream) { const h = xmur3(String(seed) + '#' + stream); const r = sfc32(h(), h(), h(), h()); for (let i = 0; i < 15; i++) r(); return r; }
+const SEED_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function normSeed(s) { s = String(s == null ? '' : s).replace(/[\s-]/g, '').toUpperCase(); return /^[A-Z0-9]{1,12}$/.test(s) ? s : null; }
+function randomSeed() { const a = new Uint32Array(6); const c = (typeof crypto !== 'undefined' && crypto.getRandomValues) ? crypto : null; if (c) c.getRandomValues(a); else for (let i = 0; i < 6; i++) a[i] = Math.floor(Math.random() * 4294967296); let s = ''; for (let i = 0; i < 6; i++) s += SEED_CHARS[a[i] % SEED_CHARS.length]; return s; }
+function clampN(x, lim) { x = Math.round(Number(x)); if (!isFinite(x)) x = lim[2]; return Math.max(lim[0], Math.min(lim[1], x)); }
+
+/* ===== 종 준비 ===== */
+const SPMAP = {};
+function annToMon(m) { return 1 - Math.pow(1 - Math.min(.9995, m), 1 / 12); }
+function prepSpecies() {
+  for (const sp of DATA.species) {
+    if (sp._r) continue; sp._r = true; SPMAP[sp.id] = sp;
+    sp.li = {};
+    sp.loci.forEach((l, i) => { l.i = i; sp.li[l.id] = i; l.vi = {}; l.r = l.r || {}; l.vs.forEach((v, j) => { v.j = j; v.l = i; v.w = v.w || {}; l.vi[v.id] = j; }); });
+    const f = sp.life; sp.hz = new Float64Array(f.max + 2);
+    for (let a = 0; a <= f.max + 1; a++) { let m = a < f.mat ? f.mY : f.mA; if (a > f.old) m = f.mA + (1 - f.mA) * Math.pow((a - f.old) / (f.max - f.old), 2); sp.hz[a] = a >= f.max ? 1 : annToMon(m); }
+    /* 나이 분포(오래 안정된 집단) */
+    sp.ageCum = new Float64Array(f.max + 1); let s = 1, tot = 0; for (let a = 0; a <= f.max; a++) { tot += s; sp.ageCum[a] = tot; s *= 1 - sp.hz[a]; } for (let a = 0; a <= f.max; a++) sp.ageCum[a] /= tot;
+  }
+}
+
+/* ===== 시나리오 일정: 시드와 종만으로 정해진다 (집단 크기를 바꾸어도 같은 일이 같은 때 일어난다) ===== */
+function makePlan(sp, seed, T, forceSc) {
+  const r = makeRng(seed + '|' + sp.id, 'plan'); const pick = Math.floor(r() * sp.sc.length);
+  const sc = forceSc != null ? sp.sc[forceSc] : sp.sc[pick];
+  const yr = w => Array.isArray(w) ? w[0] + r() * (w[1] - w[0]) : w;
+  const env = sc.env.map((e, i) => Object.assign({}, e, { tt: e.t, t: i ? Math.round(yr(e.y) * 12) : 0, i }));
+  const raw = [];
+  for (const [id, w, p] of sc.ev) { const y = yr(w), x = r(); if (p != null && x >= p) continue; raw.push({ id, y }); }
+  raw.sort((a, b) => a.y - b.y);
+  const evs = []; let last = 24; const P = DATA.params;
+  const place = (id, y) => { const ev = sp.ev[id]; let t = Math.floor(y) * 12 + (ev.m != null ? ev.m : Math.floor(r() * 12)); while (t < last) t += 12; const D = ev.k === 'luck' ? 1 : ev.D; evs.push({ id, ev, t0: t, t1: t + D - 1 }); last = t + D + P.gap; };
+  for (const e of raw) place(e.id, e.y);
+  /* 100년이 넘으면 같은 시나리오의 사건들이 이어진다 */
+  let y = 102, prev = '', n = 0; const pool = sc.ev.map(e => e[0]); while (y * 12 < T && n++ < 60) { let id = pool[Math.floor(r() * pool.length)]; if (id === prev) id = pool[Math.floor(r() * pool.length)]; prev = id; place(id, y); y = last / 12 + 2 + r() * 6; }
+  const mut = (sc.mut || []).map(m => { const [l, v] = m[0].split('.'); return { l: sp.li[l], v: sp.loci[sp.li[l]].vi[v], t: Math.round(yr(m[1]) * 12) }; });
+  for (let yy = 130; yy * 12 < T; yy += 45) { const all = []; sp.loci.forEach(l => l.vs.forEach(v => { if (v.mut) all.push([l.i, v.j]); })); if (all.length) { const q = all[Math.floor(r() * all.length)]; mut.push({ l: q[0], v: q[1], t: Math.round((yy + r() * 20) * 12) }); } }
+  mut.sort((a, b) => a.t - b.t);
+  return { sc, si: sp.sc.indexOf(sc), env, evs: evs.filter(e => e.t1 < T - 6), mut: mut.filter(m => m.t < T - 12) };
+}
+
+/* ===== 자리: 서식지 안에 고르게 흩어진 자리를 미리 만든다 ===== */
+function makeSlots(sp, N0, seed) {
+  const r = makeRng(sp.id + N0 + seed, 'slots'); const B = DATA.biomes[sp.biome]; const ok = z => sp.hab.indexOf(B.mask[z]) >= 0; const n = Math.ceil(N0 * 1.7) + 12; const pts = [];
+  const asp = 1.35; /* 무대의 가로세로 비율 */
+  while (pts.length < n) {
+    let best = null, bd = -1;
+    for (let k = 0; k < 10; k++) {
+      let x, y, g = 0; do { x = .03 + r() * .94; y = .08 + r() * .88; } while (!ok(Math.min(5, Math.floor(x * 6)) + 6 * Math.min(3, Math.floor(y * 4))) && g++ < 60);
+      let d = 9; for (const p of pts) { const dx = (p.x - x) * asp, dy = p.y - y, q = dx * dx + dy * dy; if (q < d) d = q; }
+      if (d > bd) { bd = d; best = { x, y }; }
+    }
+    pts.push(best);
+  }
+  return pts;
+}
+
+/* ===== 한 번 돌리기 ===== */
+function runOnce(sp, plan, slots, N0, T, key) {
+  const R = makeRng(key, 'run'), P = DATA.params, L = sp.loci, nL = L.length, lf = sp.life, hz = sp.hz;
+  const cnt = L.map(l => l.vs.map(() => new Uint16Array(T + 1))), Ns = new Uint16Array(T + 1); const all = [], ticks = []; let alive = [], nid = 0;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  const free = shuffle(slots.map((_, i) => i)); let parked = [];
+  /* 처음 구성 */
+  const geno = L.map(l => { const ov = (plan.sc.init || {})[l.id]; const fr = l.vs.map(v => ov ? (ov[v.id] || 0) : (v.f || 0)); const tot = fr.reduce((a, b) => a + b, 0) || 1; const ex = fr.map(f => f / tot * N0); const c = ex.map(Math.floor); let left = N0 - c.reduce((a, b) => a + b, 0); ex.map((x, j) => [x - c[j], j]).sort((a, b) => b[0] - a[0]).forEach(q => { if (left > 0) { c[q[1]]++; left--; } }); const arr = []; c.forEach((n, j) => { for (let k = 0; k < n; k++) arr.push(j); }); return shuffle(arr); });
+  const add = (s, b, g, slot, m, f) => { const i = { id: nid++, s, b, g, slot, m, f, d: -1, c: null, doom: -1 }; all.push(i); alive.push(i); return i; };
+  for (let n = 0; n < N0; n++) { const x = R(); let a = 0; while (a < lf.max && sp.ageCum[a] < x) a++; add(sp.sexless ? 'h' : (n % 2 ? 'm' : 'f'), -a, geno.map(q => q[n]), free.pop(), -1, -1); }
+  const count = t => { for (let l = 0; l < nL; l++) for (let v = 0; v < cnt[l].length; v++) cnt[l][v][t] = 0; for (const i of alive) for (let l = 0; l < nL; l++) cnt[l][i.g[l]][t]++; Ns[t] = alive.length; };
+  count(0); const init = alive.map(i => i.id);
+  /* 환경 값표 */
+  let ei = -1, env = null, K = N0, val = null, valM = null; const setEnv = k => { ei = k; env = plan.env[k]; K = N0 * (env.k || 1); val = L.map(l => l.vs.map(v => { let s = 0; for (const c in env.c) if (c !== 'mate' && v.w[c]) s += env.c[c] * v.w[c]; return s * (sp.bg || P.bg); })); valM = L.map(l => l.vs.map(v => (env.c.mate && v.w.mate) ? env.c.mate * v.w.mate : 0)); };
+  setEnv(0);
+  const W = i => { let s = 0; for (let l = 0; l < nL; l++) s += val[l][i.g[l]]; return s; };
+  const Wm = i => { let s = 0; for (let l = 0; l < nL; l++) s += valM[l][i.g[l]]; return s; };
+  const damp = sp.damp != null ? sp.damp : P.damp, acc = L.map(l => l.vs.map(() => 0)); /* 한 세대가 짧은 종: 자손을 고르게 남기게 해 우연한 흔들림을 줄이는 정도 */
+  const recs = [], news = [], gone = []; let qe = 0, act = null, qm = 0; const pend = []; const nb = lf.breed.length; const everNew = new Set();
+  const snap = list => { const c = L.map(l => l.vs.map(() => 0)); for (const i of list) for (let l = 0; l < nL; l++) c[l][i.g[l]]++; return c; };
+  const kill = (i, t, c, tk) => { i.d = t; i.c = c; tk.d.push(i.id); if (sp.fast) free.push(i.slot); else parked.push([t + 3, i.slot]); };
+  for (let t = 0; t < T; t++) {
+    const tk = { b: [], d: [], env: -1, e0: -1, e1: -1 }; ticks.push(tk); const mon = t % 12;
+    if (parked.length) parked = parked.filter(p => { if (p[0] <= t) { free.push(p[1]); return false; } return true; });
+    if (ei + 1 < plan.env.length && plan.env[ei + 1].t <= t) { setEnv(ei + 1); tk.env = ei; }
+    /* 사건 시작 */
+    if (!act && qe < plan.evs.length && plan.evs[qe].t0 <= t) {
+      const pe = plan.evs[qe++], ev = pe.ev; const D = ev.k === 'luck' ? 1 : ev.D; const base = alive.slice(); act = { n: recs.length, id: pe.id, ev, t0: t, t1: t + D - 1, NB: base.length, B: snap(base), base, dead: 0, env: ei }; recs.push(act); tk.e0 = act.n;
+      let doomed = [];
+      if (ev.k === 'luck') { const kl = ev.kill[0] + R() * (ev.kill[1] - ev.kill[0]); const th = R() * Math.PI * 2, cx = Math.cos(th), sy = Math.sin(th); const pr = base.map(i => [slots[i.slot].x * cx + slots[i.slot].y * sy, i]).sort((a, b) => a[0] - b[0]); const n = Math.min(Math.round(base.length * kl), Math.max(0, base.length - 8)); doomed = pr.slice(0, n).map(q => q[1]); act.th = th; act.cut = n > 0 ? (pr[n - 1][0] + (pr[n] ? pr[n][0] : pr[n - 1][0])) / 2 : -9; act.lo = pr[0][0]; }
+      else {
+        const k0 = ev.kill[0] + R() * (ev.kill[1] - ev.kill[0]); const lg = Math.log(k0 / (1 - k0)); const tb = L.map(l => { const on = ev.on[l.id] || 0; return l.vs.map(v => on ? on * (v.w[ev.key] || 0) : 0); });
+        for (const i of base) { let s = 0; for (let l = 0; l < nL; l++) s += tb[l][i.g[l]]; const age = t - i.b; const z = lg - ev.b * P.beta * s + (age < lf.mat ? .25 : (age > lf.old ? .5 : 0)); const p = Math.max(.02, Math.min(.96, 1 / (1 + Math.exp(-z)))); if (R() < p) doomed.push(i); }
+        if (base.length - doomed.length < 8) { shuffle(doomed); doomed.length = Math.max(0, base.length - 8); }
+      }
+      for (const i of doomed) i.doom = t + Math.floor(R() * D); act.dead = doomed.length; act.S = snap(base.filter(i => i.doom < 0));
+    }
+    /* 죽음 */
+    const inSel = act && act.ev.k !== 'luck'; let wbar = 0; if (!inSel) { for (const i of alive) wbar += (i.w = W(i)); wbar /= Math.max(1, alive.length); }
+    let dead = 0;
+    for (const i of alive) {
+      const age = t - i.b; let die = false, c = null;
+      if (i.doom === t) { die = true; c = 'e' + act.n; }
+      else if (i.doom < 0) { if (age >= lf.max) { die = true; c = 'old'; } else if (!inSel) { let h = hz[age] * Math.exp(-P.bgMort * (i.w - wbar)); if (R() < h) { die = true; c = age > lf.old ? 'old' : 'bg'; } } }
+      if (die) { kill(i, t, c, tk); dead++; }
+    }
+    if (dead) alive = alive.filter(i => i.d < 0);
+    /* 새로 태어남 */
+    if (lf.breed.indexOf(mon) >= 0 && alive.length > 1) {
+      const N = alive.length; let E = 0; for (const i of alive) E += hz[Math.max(0, Math.min(lf.max, t - i.b + 1))];
+      const gr = lf.rmax * Math.max(-1, Math.min(1, 2 * (1 - N / K))); let B = (E * 12 + N * gr) / nb * (.8 + .4 * R()); if (inSel) B *= .5; B = Math.max(0, B); B = Math.floor(B) + (R() < B - Math.floor(B) ? 1 : 0);
+      const ad = alive.filter(i => t - i.b >= lf.mat); const fem = sp.sexless ? ad : ad.filter(i => i.s === 'f'), mal = sp.sexless ? ad : ad.filter(i => i.s === 'm');
+      if (B > 0 && fem.length && mal.length) {
+        let mw = 0; for (const i of ad) { i.w = W(i); mw += i.w; } mw /= ad.length; const cum = (list, male) => { let s = 0; return list.map(i => (s += Math.exp(P.bgFec * (i.w - mw) + (male ? P.mateW * Wm(i) : 0)))); };
+        const cf = cum(fem, sp.sexless), cm = cum(mal, true); const draw = (list, c) => { const x = R() * c[c.length - 1]; let a = 0, b = c.length - 1; while (a < b) { const m = (a + b) >> 1; if (c[m] < x) a = m + 1; else b = m; } return list[a]; };
+        let pf = null; if (damp) { pf = L.map(l => l.vs.map(() => 0)); const tf = cf[cf.length - 1], tm = cm[cm.length - 1]; fem.forEach((i, q) => { const w = (cf[q] - (q ? cf[q - 1] : 0)) / tf / 2; for (let l = 0; l < nL; l++) pf[l][i.g[l]] += w; }); mal.forEach((i, q) => { const w = (cm[q] - (q ? cm[q - 1] : 0)) / tm / 2; for (let l = 0; l < nL; l++) pf[l][i.g[l]] += w; }); }
+        while (B > 0 && free.length) {
+          const mo = draw(fem, cf); let fa = draw(mal, cm); if (fa === mo && mal.length > 1) fa = draw(mal, cm); const litter = Math.min(B, 1 + Math.floor(R() * lf.litter)); B -= litter; let mutDone = 0, mu = null;
+          if (qm < plan.mut.length && plan.mut[qm].t <= t && !inSel) { mu = plan.mut[qm++]; if (cnt[mu.l][mu.v][t] > 0 || news.some(q => q.l === mu.l && q.v === mu.v && t - q.t < 60)) mu = null; }
+          for (let k = 0; k < litter && free.length; k++) {
+            let bi = -1, bd = 9; const ms = slots[mo.slot]; for (let q = 0; q < 4; q++) { const ix = Math.floor(R() * free.length), s = slots[free[ix]]; const d = Math.hypot(s.x - ms.x, s.y - ms.y); if (d < bd) { bd = d; bi = ix; } }
+            const slot = free[bi]; free[bi] = free[free.length - 1]; free.pop();
+            const g = new Array(nL); for (let l = 0; l < nL; l++) { g[l] = R() < .5 ? mo.g[l] : fa.g[l]; if (pf) { const a = acc[l]; let bv = -1; for (let v = 0; v < a.length; v++) { a[v] = Math.max(-4, Math.min(4, a[v] + pf[l][v])); if (pf[l][v] > 0 && (bv < 0 || a[v] > a[bv])) bv = v; } if (bv >= 0 && R() < damp) g[l] = bv; a[g[l]] -= 1; } }
+            if (mu && mutDone < Math.max(1, Math.ceil(litter * .6))) { g[mu.l] = mu.v; mutDone++; }
+            const c = add(sp.sexless ? 'h' : (R() < .5 ? 'f' : 'm'), t, g, slot, mo.id, fa.id); tk.b.push(c.id); if (mu && mutDone && g[mu.l] === mu.v) { if (mutDone === 1 && !news.some(q => q.t === t && q.l === mu.l && q.v === mu.v)) news.push({ t, l: mu.l, v: mu.v, n: 0, id: c.id }); const nw = news[news.length - 1]; if (nw && nw.t === t && nw.v === mu.v && nw.l === mu.l) nw.n++; }
+          }
+        }
+      }
+    }
+    count(t + 1);
+    for (let l = 0; l < nL; l++) for (let v = 0; v < cnt[l].length; v++) if (cnt[l][v][t + 1] === 0 && cnt[l][v][t] > 0) { const lastD = tk.d.map(id => all[id]).filter(i => i.g[l] === v); gone.push({ t, l, v, how: lastD.length ? lastD[lastD.length - 1].c : 'bg', k: lastD.length, e: act ? act.n : -1 }); }
+    if (act && t >= act.t1) { tk.e1 = act.n; act.NA = alive.length; act.A = snap(alive); delete act.base; act = null; }
+    if (!alive.length) { for (let q = t + 1; q < T; q++) ticks.push({ b: [], d: [], env: -1, e0: -1, e1: -1 }); break; }
+  }
+  return { sp, plan, slots, N0, T, all, ticks, cnt, Ns, recs, news, gone, init };
+}
+
+/* ===== 시나리오로 쓸 만한지 점수 매기기 ===== */
+function obsDiff(sp, rec, l) { /* 그 형질에서 환경에 맞는 쪽과 맞지 않는 쪽의 살아남은 비율 차이 */
+  const on = rec.ev.on && rec.ev.on[sp.loci[l].id]; if (!on) return null; const vs = sp.loci[l].vs; const B = rec.B[l], S = rec.S[l]; let mw = 0; vs.forEach((v, j) => { mw += B[j] * (v.w[rec.ev.key] || 0); }); mw /= Math.max(1, rec.NB);
+  let hi = -1, lo = -1; vs.forEach((v, j) => { if (B[j] < 3) return; const w = v.w[rec.ev.key] || 0, r = S[j] / B[j]; if (w > mw + .05 && (hi < 0 || w > (vs[hi].w[rec.ev.key] || 0) || (w === (vs[hi].w[rec.ev.key] || 0) && r > S[hi] / B[hi]))) hi = j; if (w < mw - .05 && (lo < 0 || w < (vs[lo].w[rec.ev.key] || 0) || (w === (vs[lo].w[rec.ev.key] || 0) && r < S[lo] / B[lo]))) lo = j; });
+  if (hi < 0 || lo < 0) return null; return { l, hi, lo, d: S[hi] / B[hi] - S[lo] / B[lo], nh: B[hi], sh: S[hi], nl: B[lo], sl: S[lo] };
+}
+function luckShift(rec) { let best = 0; if (rec.NB < 12) return 0; rec.B.forEach((b, l) => b.forEach((n, v) => { const d = Math.abs(n / rec.NB - rec.S[l][v] / Math.max(1, rec.NB - rec.dead)); if (d > best) best = d; })); return best; }
+function judge(run) {
+  const { sp, cnt, Ns, T, recs, N0 } = run; const NE = Ns[T] || 0; const o = { lost: 0, rise: 0, sel: 0, luck: 0, fixed: 0, early: 0, first: T, NE }; if (NE < 4) return Object.assign(o, { ok: false, score: -9 });
+  sp.loci.forEach((l, i) => { let left = 0; l.vs.forEach((v, j) => { const a = cnt[i][j][0] / N0, b = cnt[i][j][T] / NE; if (b > 0) left++; if (!l.hid && a >= .08 && b === 0) { o.lost++; let t = T; while (t > 0 && cnt[i][j][t] === 0) t--; o.first = Math.min(o.first, t); } if (a > 0 && b >= .45 && !l.hid) o.rise = Math.max(o.rise, b - a); const q = Math.floor(T * .42); if (!l.hid && a < .85 && cnt[i][j][q] / Math.max(1, Ns[q]) >= .95) o.early++; }); if (!l.hid && left <= 1) o.fixed++; });
+  for (const r of recs) { if (r.NA == null) continue; if (r.ev.k === 'luck') o.luck = Math.max(o.luck, luckShift(r)); else for (const id in r.ev.on) { const q = obsDiff(sp, r, sp.li[id]); if (q && q.nh >= 5 && q.nl >= 5) o.sel = Math.max(o.sel, q.d); } }
+  const hasL = recs.some(r => r.ev.k === 'luck' && r.NA != null), long = T >= 720;
+  const tests = [[o.lost >= 1 || !long, 3], [o.lost <= 3 + T / 1200, 2], [o.rise >= .18, 3], [o.early === 0, 2], [o.rise <= .76, 1], [o.sel >= .22, 3], [!hasL || o.luck >= .06 * Math.min(1, Math.sqrt(100 / N0)), 2], [o.fixed <= 1 + Math.max(1, T / 1200), 2], [o.first >= 60, 1], [NE >= N0 * .4, 1]];
+  o.score = 0; o.ok = true; for (const q of tests) { if (q[0]) o.score += q[1]; else o.ok = false; } return o;
+}
+
+/* ===== 시드 하나 → 시나리오 하나 ===== */
+function simulate(seed, spId, N0, Y, opt) {
+  prepSpecies(); opt = opt || {}; const sp = SPMAP[spId], P = DATA.params; N0 = clampN(N0, DATA.limits.N); Y = clampN(Y, DATA.limits.Y); const T = Y * 12;
+  const plan = makePlan(sp, seed, T, opt.sc), slots = makeSlots(sp, N0, seed); const tries = Math.max(4, Math.min(P.tries, Math.floor(P.work / (N0 * T)))); let best = null, bj = null, used = 0;
+  for (let k = 0; k < tries; k++) { used = k + 1; const run = runOnce(sp, plan, slots, N0, T, seed + '|' + spId + '|' + N0 + '|' + k); const j = judge(run); if (!best || j.score > bj.score) { best = run; bj = j; } if (j.ok) break; if (opt.raw) break; }
+  best.seed = seed; best.Y = Y; best.j = bj; best.used = used; return best;
+}
+
+/* ===== 글 도우미 ===== */
+function hasJong(w) { if (!w) return false; const ch = w[w.length - 1], c = ch.charCodeAt(0); if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 !== 0; return /[0136789LMNRlmnr]/.test(ch); }
+function jongL(w) { const ch = w[w.length - 1], c = ch.charCodeAt(0); if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 === 8; return /[178Ll]/.test(ch); }
+const JOSA = { '이': ['이', '가'], '은': ['은', '는'], '을': ['을', '를'], '과': ['과', '와'], '이었': ['이었', '였'] };
+function josa(w, j) { w = String(w); if (j === '으로') return w + (hasJong(w) && !jongL(w) ? '으로' : '로'); const p = JOSA[j]; return p ? w + (hasJong(w) ? p[0] : p[1]) : w + j; }
+function tLab(t) { const y = Math.floor(t / 12), m = t % 12; if (!y && !m) return '시작'; return (y ? y + '년' : '') + (y && m ? ' ' : '') + (m ? m + '개월' : ''); }
+function yth(t) { const y = Math.floor(t / 12); return y ? y + '년째' : '첫해'; }
+function pc(x) { const p = x * 100; return p > 0 && p < 1 ? 1 : (p < 100 && p > 99 ? 99 : Math.round(p)); }
+function listJoin(a) { if (a.length < 2) return a.join(''); const h = a.slice(0, -2), p = a[a.length - 2]; return (h.length ? h.join(', ') + ', ' : '') + josa(p, '과') + ' ' + a[a.length - 1]; }
+
+/* ===== 시나리오 하나를 글로 풀기 ===== */
+function narrate(r) {
+  const { sp, plan, cnt, Ns, T, recs, N0, news } = r, L = sp.loci, u = sp.unit, sh = sp.short;
+  const V = (l, v) => L[l].vs[v], who = (l, v) => josa(V(l, v).n, '을') + ' 가진 ' + sh;
+  const F = (l, v, i) => Ns[i] ? cnt[l][v][i] / Ns[i] : 0;
+  const why = (l, v, key) => { const x = V(l, v), w = x.w[key] || 0, p = w >= 0 ? 0 : 1; return (x.why && x.why[key] && x.why[key][p]) || (L[l].r[key] && L[l].r[key][p]) || ''; };
+  const dialogs = [], feed = [], starts = {};
+  const say = (t, cat, text, major) => feed.push({ t, cat, text, major: !!major });
+
+  /* --- 구간 나누기: 사건과 사건 사이의 평소 --- */
+  const segs = []; { let i = 0, e = 0; const cut = (a, b) => { while (e + 1 < plan.env.length && plan.env[e + 1].t <= a) e++; let s = a; while (e + 1 < plan.env.length && plan.env[e + 1].t < b) { if (plan.env[e + 1].t > s) segs.push({ k: 'ord', a: s, b: plan.env[e + 1].t, env: e }); s = plan.env[++e].t; } if (b > s) segs.push({ k: 'ord', a: s, b, env: e }); };
+    for (const q of recs) { if (q.NA == null) continue; cut(i, q.t0); segs.push({ k: q.ev.k, a: q.t0, b: q.t1 + 1, rec: q }); i = q.t1 + 1; } cut(i, T); }
+  /* 한 구간에서 변이 하나가 얼마나 바뀌었고, 그것이 환경 덕분(탓)인지 우연인지 */
+  function change(s, l, v) {
+    if (s.k === 'ord') { const c = plan.env[s.env].c, P = DATA.params; const val = L[l].vs.map(x => { let q = 0; for (const k in c) if (x.w[k]) q += c[k] * x.w[k] * (k === 'mate' ? P.mateW * .5 : (sp.bg || P.bg) * (P.bgMort + P.bgFec)); return q; }); let mean = 0, mw = 0; L[l].vs.forEach((x, j) => { if (j !== v) { mean += val[j] * F(l, j, s.a); mw += F(l, j, s.a); } }); mean = mw ? mean / mw : val[v]; const gen = sp.life.mat + Math.min(sp.life.old, 9 / sp.life.mA), e = (val[v] - mean) * (s.b - s.a) / gen, a = F(l, v, s.a), b = F(l, v, s.b); const fit = Math.abs(e) >= .12 && (b - a) * e > 0; let key = null, ks = 0; for (const k in c) { let o = 0, ow = 0; L[l].vs.forEach((x, j) => { if (j !== v) { o += (x.w[k] || 0) * F(l, j, s.a); ow += F(l, j, s.a); } }); const q = c[k] * ((V(l, v).w[k] || 0) - (ow ? o / ow : 0)) * Math.sign(e); if (q > ks) { ks = q; key = k; } } return { a, b, d: b - a, type: fit ? 'env' : 'chance', e, key, x: e }; }
+    const q = s.rec, a = q.B[l][v] / q.NB, b = q.S[l][v] / Math.max(1, q.NB - q.dead); if (s.k === 'luck') return { a, b, d: b - a, type: 'luck', e: 0, x: 0 };
+    const on = q.ev.on[L[l].id] || 0; let mean = 0, mw = 0; L[l].vs.forEach((x, j) => { if (j !== v) { mean += (x.w[q.ev.key] || 0) * q.B[l][j]; mw += q.B[l][j]; } }); mean = mw ? mean / mw : (V(l, v).w[q.ev.key] || 0); const e = on ? (V(l, v).w[q.ev.key] || 0) - mean : 0; const fit = on >= .2 && Math.abs(e) >= .15 && (b - a) * e > 0; return { a, b, d: b - a, type: fit ? 'sel' : 'chance', e, on, key: q.ev.key, x: q.ev.b * DATA.params.beta * on * e * .4 };
+  }
+
+  /* --- 사건의 결과 --- */
+  function selResult(q, prev) {
+    const ids = Object.keys(q.ev.on).sort((a, b) => q.ev.on[b] - q.ev.on[a]); const obs = ids.map(id => obsDiff(sp, q, sp.li[id])).filter(x => x); let m = obs.find(x => x.d >= .12 && x.nh >= 4 && x.nl >= 4) || obs.find(x => x.d >= .2) || null;
+    const ml = m ? m.l : sp.li[ids[0]]; const vs = L[ml].vs, key = q.ev.key; let title, body;
+    body = q.ev.span + ' ' + q.NB + u + ' 가운데 ' + q.dead + josa(u, '이') + ' 죽었습니다.';
+    if (m) {
+      const wh = vs[m.hi].w[key] || 0; title = wh >= .2 ? josa(who(ml, m.hi), '이') + ' 더 많이 살아남았습니다' : josa(who(ml, m.lo), '이') + ' 많이 죽었습니다';
+      body += ' ' + (m.sh === m.nh ? who(ml, m.hi) + ' ' + m.nh + josa(u, '은') + ' 모두 살아남았지만, ' : josa(who(ml, m.hi), '은') + ' ' + m.nh + u + ' 가운데 ' + m.sh + josa(u, '이') + ' 살아남았지만, ') + (m.sl === 0 ? who(ml, m.lo) + ' ' + m.nl + josa(u, '은') + ' 모두 죽었습니다.' : josa(who(ml, m.lo), '은') + ' ' + m.nl + u + ' 가운데 ' + m.sl + u + '만 살아남았습니다.') + ' ' + why(ml, wh >= .2 ? m.hi : m.lo, key);
+    } else {
+      title = q.ev.end; let top = 0; vs.forEach((x, j) => { if (q.B[ml][j] > q.B[ml][top]) top = j; });
+      body += q.B[ml][top] / q.NB >= .93 ? ' 거의 모두가 ' + josa(vs[top].n, '을') + ' 가지고 있어서, ' + L[ml].n + '에 따른 차이는 나타나지 않았습니다.' : ' 이번에는 ' + L[ml].n + '에 따른 차이가 뚜렷하지 않았습니다.';
+    }
+    if (prev && m) { const a = prev.dead / prev.NB, b = q.dead / q.NB; if (a - b >= .09) body += ' 지난번 ' + q.ev.n + ' 때는 ' + pc(a) + '%가 죽었지만, 이번에는 ' + pc(b) + '%가 죽었습니다.' + (q.B[ml][m.hi] / q.NB - prev.B[ml][m.hi] / prev.NB >= .1 && (vs[m.hi].w[key] || 0) >= .2 ? ' 그사이 ' + josa(who(ml, m.hi), '이') + ' 늘어났기 때문입니다.' : ''); }
+    const m2 = obs.find(x => x.l !== ml && x.d >= .2 && x.nh >= 5 && x.nl >= 5);
+    return { title, body, main: ml, m, locs: m2 ? [ml, m2.l] : [ml] };
+  }
+  function shifts(q) { const a = []; L.forEach((l, i) => { if (l.hid && !q.B[i][1]) return; let b = null; l.vs.forEach((x, j) => { const p0 = q.B[i][j] / q.NB, p1 = q.S[i][j] / Math.max(1, q.NB - q.dead), d = p1 - p0; if (!b || Math.abs(d) > Math.abs(b.d) + 1e-9 || (Math.abs(Math.abs(d) - Math.abs(b.d)) < 1e-9 && d > b.d)) b = { l: i, v: j, p0, p1, d }; }); a.push(b); }); return a.sort((x, y) => Math.abs(y.d) - Math.abs(x.d)); }
+  const updown = s => josa(V(s.l, s.v).n, '을') + ' 가진 ' + sh + '의 비율이 ' + pc(s.p0) + '%에서 ' + pc(s.p1) + '%로 ' + (s.d > 0 ? '늘었습니다' : '줄었습니다');
+  function luckResult(q) {
+    const s = shifts(q).filter((x, i) => Math.abs(x.d) >= (i ? .07 : .045)).slice(0, 2); let body = q.ev.how + ' ' + q.NB + u + ' 가운데 ' + q.dead + josa(u, '이') + ' 죽었습니다. 어떤 변이를 가졌는지와 상관없이, 그때 그 자리에 있었는지에 따라 살고 죽는 것이 갈렸습니다.';
+    if (s.length) { body += ' 그 바람에 ' + updown(s[0]) + '.'; if (s[1]) body += ' 또 ' + updown(s[1]) + '.'; } else body += ' 살아남은 집단의 변이 비율은 크게 달라지지 않았습니다.';
+    return { title: josa(q.ev.n, '으로') + ' ' + q.dead + josa(u, '이') + ' 죽었습니다', body, locs: shifts(q).slice(0, 2).map(x => x.l), s };
+  }
+
+  /* --- 사라진 변이 --- */
+  function goneInfo(g) {
+    const { l, v } = g, t1 = g.t + 1, x = V(l, v), c = cnt[l][v]; let t0 = 0; { let i = t1 - 1; while (i > 0 && c[i] > 0) i--; t0 = c[i] > 0 ? i : i + 1; }
+    const fresh = t0 > 0, nw = fresh ? news.find(n => n.l === l && n.v === v && n.t + 1 === t0) : null; let pk = t0; for (let i = t0; i < t1; i++) if (c[i] >= c[pk]) pk = i;
+    const loss = { sel: 0, env: 0, luck: 0, chance: 0 }, hits = [], keys = {}, byEv = {}; let X = 0;
+    for (const s of segs) { if (s.b <= t0 || s.a >= t1) continue; if (s.k === 'ord') { const a = Math.max(s.a, t0), b = Math.min(s.b, t1); const q = change({ k: 'ord', a, b, env: s.env }, l, v); if (b > pk) { if (q.d < 0) loss[q.type] += -q.d; X += q.x; if (q.key && q.x < 0) keys[q.key] = (keys[q.key] || 0) - q.x; } } else if (s.b > pk) { const q = change(s, l, v); if (q.d < 0) loss[q.type] += -q.d; X += q.x; const n0 = s.rec.B[l][v], n1 = s.rec.S[l][v]; if (n0 - n1 > 0) { hits.push({ s, n0, n1, q, t: s.a }); if (q.x < -.03) { keys[q.key] = (keys[q.key] || 0) - q.x; if (q.d < 0) byEv[q.key] = 1; } } } }
+    const tot = loss.sel + loss.env + loss.luck + loss.chance || 1, K = loss.luck / tot; let type = fresh && c[pk] <= 3 ? 'new' : (X <= -.4 ? (K >= .24 ? 'mix' : 'sel') : (K >= .28 ? 'luck' : 'chance'));
+    const key = Object.keys(keys).sort((a, b) => keys[b] - keys[a])[0]; if ((type === 'sel' || type === 'mix') && !key) type = type === 'mix' ? 'luck' : 'chance'; if (type === 'chance' && g.e >= 0 && recs[g.e].ev.k === 'luck' && recs[g.e].B[l][v] > 1) type = 'luck';
+    const out = []; if (!fresh) out.push('처음에는 ' + N0 + u + ' 가운데 ' + c[0] + josa(u, '이') + ' 가지고 있던 변이입니다.'); else out.push(yth(t0 - 1) + '에 돌연변이로 나타난 변이입니다.' + (c[pk] > 3 ? ' 한때 ' + c[pk] + u + '까지 늘었습니다.' : ''));
+    const lastEv = g.e >= 0 ? recs[g.e] : null; let big = hits.filter(h => h.n0 >= 2 && h.q.d <= -.025 && !(lastEv && h.s.rec === lastEv)).sort((a, b) => (b.n0 - b.n1) - (a.n0 - a.n1)).slice(0, 2).sort((a, b) => a.t - b.t);
+    if (c[pk] > 3) for (const h of big) out.push(yth(h.t) + ' ' + h.s.rec.ev.n + ' 때 ' + h.n0 + u + '에서 ' + h.n1 + josa(u, '으로') + ' 줄었습니다.');
+    if (!big.length && c[pk] > 3 && !(lastEv && lastEv.B[l][v] >= 4)) out.push('대를 이으면서 가진 개체가 조금씩 줄어들었습니다.');
+    if (lastEv) { const n0 = lastEv.B[l][v]; out.push(n0 > 0 ? yth(lastEv.t0) + ' ' + lastEv.ev.n + ' 때 ' + (n0 === 1 ? '마지막 한 ' + josa(u, '이') : '남아 있던 ' + n0 + josa(u, '이') + ' 모두') + ' 죽었습니다.' : '마지막 한 ' + josa(u, '이') + ' 이 변이를 물려주지 못하고 죽었습니다.'); } else out.push(yth(g.t) + '에 마지막 ' + (g.k > 1 ? g.k + josa(u, '이') : '한 ' + josa(u, '이')) + ' ' + (fresh && c[pk] <= 3 ? '이 변이를 물려주지 못하고 죽었습니다.' : (sp.sexless ? '시들어 죽었습니다.' : (g.how === 'old' ? '늙어 죽었습니다.' : '병이나 사고로 죽었습니다.'))));
+    const cd = key ? sp.cond[key] : null; let short = '';
+    let bw = -1; if (key) L[l].vs.forEach((y, j) => { if (j !== v && c.length && F(l, j, pk) > 0 && (bw < 0 || (y.w[key] || 0) > (L[l].vs[bw].w[key] || 0))) bw = j; }); const weak = key && (x.w[key] || 0) <= -.25;
+    const push = key ? (weak ? why(l, v, key) + (byEv[key] ? ' 그래서 ' + cd.when + ' 많이 죽었습니다.' : ' 그래서 자손을 적게 남겼습니다.') : cd.when + ' ' + josa(who(l, bw), '이') + ' 더 잘 살아남아 점점 밀려났습니다. ' + why(l, bw, key)) : '';
+    if (type === 'sel') { out.push(push); short = weak ? cd.when + (byEv[key] ? ' 살아남기 어려워서' : ' 자손을 남기기 어려워서') : cd.when + ' ' + V(l, bw).n + '에 밀려서'; }
+    else if (type === 'mix') { const le = hits.filter(h => h.q.type === 'luck').sort((a, b) => (b.n0 - b.n1) - (a.n0 - a.n1))[0]; out.push(push + ' 여기에 변이와 상관없는 재해까지 겹쳤습니다.'); short = (weak ? cd.when + ' 살아남기 어려운 데다 ' : cd.when + ' ' + V(l, bw).n + '에 밀린 데다 ') + (le ? le.s.rec.ev.n + '까지' : '재해까지') + ' 겹쳐서'; }
+    else if (type === 'luck') { const le = hits.filter(h => h.q.type === 'luck').sort((a, b) => (b.n0 - b.n1) - (a.n0 - a.n1))[0]; out.push('환경에 맞지 않아서가 아니라, 우연히 닥친 재해로 사라진 변이입니다.'); short = (le ? josa(le.s.rec.ev.n, '으로') : '재해로') + ' 우연히'; }
+    else if (type === 'new') { out.push('새로 생긴 변이는 가진 개체가 몇 되지 않아, 이처럼 우연히 사라지는 일이 많습니다.'); short = '가진 개체가 적어 우연히'; }
+    else { out.push('환경에 맞지 않아서가 아니라, 수가 적은 상태에서 우연히 대가 끊긴 변이입니다.'); short = '수가 적어 우연히 대가 끊겨서'; }
+    const left = L[l].vs.filter((y, j) => cnt[l][j][t1] > 0); if (left.length === 1 && !L[l].hid) out.push('이제 모든 ' + josa(sh, '이') + ' ' + josa(left[0].n, '을') + ' 가지고 있습니다.');
+    return { t: g.t, l, v, type, short, body: out.join(' '), fresh, key, weak, bw };
+  }
+
+  /* --- 시간 순서대로 대화상자와 기록 --- */
+  const gones = r.gone.map(g => Object.assign(goneInfo(g), { e: g.e })); const lastOf = {};
+  plan.env.forEach((e, i) => { if (i && e.t < T) { dialogs.push({ t: e.t, kind: 'env', title: e.tt || '', body: e.s }); } });
+  for (const q of recs) {
+    starts[q.t0] = q; if (q.NA == null) continue;
+    if (q.ev.k === 'luck') { const x = luckResult(q); q.res = x; dialogs.push({ t: q.t1, o: 1, kind: 'luck', rec: q, title: x.title, body: x.body, locs: x.locs }); }
+    else { const x = selResult(q, lastOf[q.id]); q.res = x; lastOf[q.id] = q; dialogs.push({ t: q.t1, o: 1, kind: 'sel', rec: q, title: x.title, body: x.body, locs: x.locs }); }
+  }
+  for (const g of gones) { const t = g.e >= 0 ? recs[g.e].t1 : g.t; dialogs.push({ t, o: 2, kind: 'gone', g, l: g.l, v: g.v, title: josa(V(g.l, g.v).n, '이') + ' 사라졌습니다', body: g.body, meta: L[g.l].n + ' · ' + tLab(g.t + 1) }); }
+  for (const n of news) dialogs.push({ t: n.t, o: 3, kind: 'new', l: n.l, v: n.v, title: josa(V(n.l, n.v).n, '이') + ' 새로 나타났습니다', body: V(n.l, n.v).born + ' 이 변이를 가진 ' + josa(sh, '은') + ' 아직 ' + n.n + u + '뿐입니다.', meta: L[n.l].n + ' · ' + tLab(n.t + 1) });
+  dialogs.sort((a, b) => a.t - b.t || (a.o || 0) - (b.o || 0));
+  for (const d of dialogs) { const cat = { env: '환경', luck: '재해', sel: d.rec && d.rec.ev.cat, gone: '사라짐', new: '새 변이' }[d.kind]; d.cat = cat; say(d.t, cat, d.title, true); }
+  for (const q of recs) if (q.ev.k !== 'luck') say(q.t0, q.ev.cat, q.ev.title);
+  L.forEach((l, i) => l.vs.forEach((x, j) => { if (F(i, j, 0) >= .42) return; for (let t = 1; t <= T; t++) if (F(i, j, t) >= .55) { say(t - 1, '변화', josa(x.n, '을') + ' 가진 ' + josa(sh, '이') + ' 절반을 넘었습니다.'); break; } }));
+  say(0, '시작', plan.sc.open);
+  feed.sort((a, b) => a.t - b.t || a.major - b.major);
+
+  /* --- 변이마다의 역사 --- */
+  function story(l, v) {
+    const x = V(l, v), c = cnt[l][v], a0 = F(l, v, 0), p1 = F(l, v, T), gs = gones.filter(g => g.l === l && g.v === v), nw = news.filter(n => n.l === l && n.v === v); if (!c[0] && !nw.length) return null;
+    const st = c[0] ? 0 : nw[0].t + 1, out = [], per = segs.filter(s => s.b > st).map(s => ({ s, q: change(s.a < st && s.k === 'ord' ? { k: 'ord', a: st, b: s.b, env: s.env } : s, l, v), a: Math.max(s.a, st) }));
+    out.push(c[0] ? '처음에는 ' + c[0] + u + '(' + pc(a0) + '%)가 가지고 있었습니다.' : yth(st - 1) + '에 돌연변이로 처음 나타났습니다.');
+    let big = per.filter(q => Math.abs(q.q.d) >= (q.s.k === 'ord' && q.q.type === 'chance' ? .1 : .05)).sort((a, b) => Math.abs(b.q.d) - Math.abs(a.q.d)).slice(0, 4).sort((a, b) => a.a - b.a);
+    const grp = []; for (const q of big) { const g = grp[grp.length - 1], id = q.s.rec ? q.s.rec.id : '', up = q.q.d > 0; if (g && g.id === id && g.up === up && g.type === q.q.type && id) { g.ys.push(q.a); g.b = q.q.b; } else grp.push({ id, up, type: q.q.type, ys: [q.a], a: q.q.a, b: q.q.b, q }); }
+    for (const g of grp) {
+      const ch = pc(g.a) + '%에서 ' + pc(g.b) + '%로 ' + (g.up ? '늘었습니다.' : '줄었습니다.'), rec = g.q.s.rec; const ys = g.ys.map(yth);
+      if (rec) { const at = (ys.length > 1 ? ys.join(', ') + ' ' + rec.ev.n + ' 때마다' : ys[0] + ' ' + rec.ev.n + ' 때'); if (g.type === 'sel') out.push(at + ' ' + (g.up ? '다른 변이보다 많이 살아남아 ' : '다른 변이보다 많이 죽어 ') + ch); else out.push(at + ' 우연히 ' + ch); }
+      else { const b = Math.floor(g.q.s.b / 12), a = Math.floor(g.ys[0] / 12), en = g.q.q.key && sp.cond[g.q.q.key] ? sp.cond[g.q.q.key].env : '환경'; out.push((b - a < 2 ? Math.max(1, a) + '년째 무렵에는 ' : (a === 0 ? '처음 ' + b + '년 동안은 ' : a + '년째부터 ' + b + '년째까지는 ')) + (g.type === 'env' ? en + (g.up ? '에 알맞아 ' : '에 맞지 않아 ') : '대를 이으면서 우연히 ') + ch); }
+    }
+    if (gs.length) { const g = gs[gs.length - 1]; if (p1 === 0) out.push(yth(g.t) + '에 ' + { sel: g.short.replace(/서$/, '') + ' 사라졌습니다.', mix: g.short.replace(/서$/, '') + ' 사라졌습니다.', luck: '재해로 우연히 사라졌습니다.', chance: '수가 적어 우연히 대가 끊겼습니다.', new: '퍼지지 못하고 우연히 사라졌습니다.' }[g.type]); }
+    if (p1 > 0) { let top = true; L[l].vs.forEach((y, j) => { if (j !== v && F(l, j, T) >= p1) top = false; }); out.push(p1 === 1 ? r.Y + '년 뒤에는 모든 ' + josa(sh, '이') + ' 이 변이를 가지게 되었습니다.' : r.Y + '년 뒤에는 ' + Ns[T] + u + ' 가운데 ' + c[T] + u + '(' + pc(p1) + '%)가 가지고 있' + (top && a0 < .45 && p1 - a0 > .1 ? '어, 이 형질에서 가장 흔한 변이가 되었습니다.' : '습니다.')); }
+    const d = p1 - a0, fate = p1 === 0 ? (c[0] ? '사라짐' : '나타났다 사라짐') : (!c[0] ? '새로 나타남' : (p1 === 1 && a0 < 1 ? '모두가 가짐' : (d >= .15 ? (p1 >= .5 && a0 < .5 ? '우세해짐' : '늘어남') : (d <= -.15 ? '줄어듦' : '큰 변화 없음'))));
+    const good = [], bad = []; for (const k in x.w) { const w = x.w[k]; if (Math.abs(w) < .25 || !sp.cond[k]) continue; const n = recs.filter(q => q.ev.k !== 'luck' && q.ev.key === k && q.ev.on[L[l].id]).length, e = plan.env.some(q => q.t < T && q.c[k] >= .02); (w > 0 ? good : bad).push({ k, env: sp.cond[k].env, why: why(l, v, k), n, met: n > 0 || e, w }); }
+    const sum = { sel: 0, env: 0, luck: 0, chance: 0 }, kk = {}, ke = {}; let X = 0; for (const q of per) { sum[q.q.type] += q.q.d; X += q.q.x; if (q.q.key) { kk[q.q.key] = (kk[q.q.key] || 0) + q.q.x; if (q.s.rec && q.q.x > .05) ke[q.q.key] = 1; } }
+    return { l, v, n: x.n, start: a0, end: p1, st, fate, text: out.join(' '), good: good.sort((a, b) => b.w - a.w), bad: bad.sort((a, b) => a.w - b.w), sum, kk, gone: p1 === 0 ? gs[gs.length - 1] : null, fresh: !c[0], neutral: !good.length && !bad.length, X, ke };
+  }
+  function cdw(k) { return k && sp.cond[k] ? sp.cond[k].when : ''; }
+  const vars = L.map((l, i) => ({ l: i, n: l.n, hid: !!l.hid, vs: l.vs.map((x, j) => l.hid && !j ? null : story(i, j)).filter(x => x) })).filter(q => !(q.hid && q.vs.every(x => !x.fresh)));
+  const allV = [].concat(...vars.map(q => q.vs));
+  const upWhy = x => { const k = Object.keys(x.kk).sort((a, b) => x.kk[b] - x.kk[a])[0]; if (x.X >= .4 && k) return cdw(k) + (x.ke[k] ? ' 잘 살아남아서' : ' 자손을 많이 남겨서'); return x.sum.luck > x.sum.chance ? '재해에서 우연히 많이 살아남아서' : '대를 이으며 우연히'; };
+  const risen = allV.filter(x => !x.fresh && x.end - x.start >= .15 && x.end >= .5).sort((a, b) => (b.end - b.start) - (a.end - a.start)).map(x => Object.assign(x, { whyUp: upWhy(x), bySel: x.X >= .4 })).sort((a, b) => b.bySel - a.bySel);
+  const lost = gones.filter(g => cnt[g.l][g.v][T] === 0 && !gones.some(h => h !== g && h.l === g.l && h.v === g.v && h.t > g.t)).sort((a, b) => a.t - b.t);
+  const fresh = allV.filter(x => x.fresh);
+
+  /* --- 대표 장면 --- */
+  const favL = new Set(risen.filter(x => x.bySel).concat(fresh.filter(x => x.end >= .4 && x.X >= .4)).map(x => x.l));
+  let bs = null, bl = null; for (const q of recs) { if (!q.res) continue; if (q.ev.k === 'luck') { const s = q.res.s[0]; const v = s ? Math.abs(s.d) : 0; if (!bl || v > bl.v) bl = { q, v }; } else if (q.res.m) { const m = q.res.m, v = m.d * Math.min(1, Math.min(m.nh, m.nl) / 10) * (favL.has(m.l) ? 1.6 : 1) * (1 + .3 * (recs.filter(z => z.ev.n === q.ev.n).length - 1)); if (!bs || v > bs.v) bs = { q, v }; } }
+
+  /* --- 요약 --- */
+  const S = []; const cntEv = {}; recs.forEach(q => { if (q.NA != null) cntEv[q.ev.n] = (cntEv[q.ev.n] || 0) + 1; }); const evl = Object.keys(cntEv).map(k => k + (cntEv[k] > 1 ? ' ' + cntEv[k] + '번' : ''));
+  S.push(sp.place + '에 사는 ' + sp.name + ' ' + N0 + josa(u, '을') + ' ' + r.Y + '년 동안 살펴보았습니다. ' + plan.sc.open + (evl.length ? ' 그동안 ' + josa(listJoin(evl), '을') + ' 겪었습니다.' : ''));
+  if (bs) { const q = bs.q, m = q.res.m; S.push(yth(q.t0) + ' ' + q.ev.n + ' 때는 ' + L[m.l].n + '에 따라 결과가 갈렸습니다. ' + josa(who(m.l, m.hi), '은') + ' ' + pc(m.sh / m.nh) + '%가 살아남았지만, ' + josa(who(m.l, m.lo), '은') + (m.sl ? ' ' + pc(m.sl / m.nl) + '%만 살아남았습니다.' : ' 모두 죽었습니다.')); }
+  if (bl && bl.q.res) { const q = bl.q, s = q.res.s[0]; S.push(yth(q.t0) + ' ' + q.ev.n + ' 때는 변이와 상관없이 ' + q.NB + u + ' 가운데 ' + q.dead + josa(u, '이') + ' 죽었습니다.' + (s ? ' 이때 ' + updown(s) + '.' : '')); }
+  if (risen.length) S.push('그 결과 ' + risen.slice(0, 2).map(x => josa(V(x.l, x.v).n, '은') + ' ' + pc(x.start) + '%에서 ' + pc(x.end) + '%로').join(', ') + ' 늘었습니다.');
+  const ol = lost.filter(g => !g.fresh); if (ol.length) S.push('사라진 변이는 ' + ol.map(g => V(g.l, g.v).n + '(' + yth(g.t) + ')').join(', ') + '입니다.');
+  if (fresh.length) S.push('새로 나타난 변이는 ' + fresh.map(x => V(x.l, x.v).n + (x.end > 0 ? '(' + pc(x.end) + '%까지 퍼짐)' : '(사라짐)')).join(', ') + '입니다.');
+  S.push(Ns[T] ? '처음 ' + N0 + u + '였던 집단은 ' + r.Y + '년 뒤 ' + Ns[T] + josa(u, '이') + ' 되었습니다.' : '집단은 끝내 모두 사라졌습니다.');
+  return { dialogs, feed, starts, vars, risen, lost, fresh, scenes: { sel: bs && bs.q, luck: bl && bl.q }, summary: S, shifts, segs };
+}
+
+/* ===== 도트 그림 ===== */
+const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VCOL = ['#F0C33C', '#56B4E9', '#E8683A', '#C08BE0', '#3FB58A'];
+const SPRITES = {}, OUTLINE = '#07100B';
+function scaleGrid(g, f) { const h = g.length, w = Math.max(...g.map(r => r.length)); const H = Math.max(1, Math.round(h * f)), Wd = Math.max(1, Math.round(w * f)), o = []; for (let y = 0; y < H; y++) { const row = []; for (let x = 0; x < Wd; x++) row.push((g[Math.min(h - 1, Math.floor(y / f))] || [])[Math.min(w - 1, Math.floor(x / f))] || '.'); o.push(row); } return o; }
+function overlayGrid(g, ov) {
+  const h = g.length, w = Math.max(...g.map(r => r.length)), oh = ov.rows.length, ow = Math.max(...ov.rows.map(r => r.length)); const mx = Math.min(0, ov.x), my = Math.min(0, ov.y), Mx = Math.max(w, ov.x + ow), My = Math.max(h, ov.y + oh); const o = []; for (let y = 0; y < My - my; y++) o.push(new Array(Mx - mx).fill('.'));
+  for (let y = 0; y < h; y++) for (let x = 0; x < g[y].length; x++) o[y - my][x - mx] = g[y][x]; for (let y = 0; y < oh; y++) for (let x = 0; x < ov.rows[y].length; x++) if (ov.rows[y][x] !== '.') o[y + ov.y - my][x + ov.x - mx] = ov.rows[y][x]; return o;
+}
+function gridToCanvas(g, pal) {
+  const h = g.length, w = Math.max(...g.map(r => r.length)), c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const x = c.getContext('2d'); const on = (a, b) => a >= 0 && a < h && b >= 0 && b < (g[a] || []).length && g[a][b] !== '.' && pal[g[a][b]];
+  for (let a = -1; a <= h; a++) for (let b = -1; b <= w; b++) { if (on(a, b)) { x.fillStyle = pal[g[a][b]]; x.fillRect(b + 1, a + 1, 1, 1); } else if (on(a - 1, b) || on(a + 1, b) || on(a, b - 1) || on(a, b + 1)) { x.fillStyle = OUTLINE; x.fillRect(b + 1, a + 1, 1, 1); } } return c;
+}
+function spriteOf(sp, g, young) {
+  const key = sp.id + (young ? 'y' : 'a') + (g ? g.join('') : ''); if (SPRITES[key]) return SPRITES[key]; const s = sp.sprite, pal = Object.assign({}, s.pal); if (young && s.youngPal) Object.assign(pal, s.youngPal); let rows = young ? s.young : s.adult, sc = 1; const ovs = [];
+  if (g) sp.loci.forEach((l, i) => { const p = l.vs[g[i]].pat; if (!p) return; if (p.rc) Object.assign(pal, p.rc); if (young) return; if (p.rows) rows = p.rows; if (p.cut) rows = rows.slice(0, p.cut); if (p.ov) ovs.push(p.ov); if (p.scale) sc *= p.scale; });
+  let gr = rows.map(r => r.split('')); for (const o of ovs) { Object.assign(pal, o.pal || {}); gr = overlayGrid(gr, o); } if (sc !== 1) gr = scaleGrid(gr, sc); return (SPRITES[key] = gridToCanvas(gr, pal));
+}
+function predSprite(id) { const k = 'pred' + id; if (!SPRITES[k]) { const d = DATA.predSprites[id]; SPRITES[k] = gridToCanvas(d.rows.map(r => r.split('')), d.pal); } return SPRITES[k]; }
+function drawIcon(cv, sp, g, px) { const s = spriteOf(sp, g, false); cv.width = s.width * px; cv.height = s.height * px; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(s, 0, 0, cv.width, cv.height); }
+
+/* ===== 무대 ===== */
+const W = { cv: null, x: null, w: 240, h: 150, sc: 3, bg: null, bgKey: '', sp: null, r: null, ag: new Map(), parts: [], preds: [], sweep: null, flags: [], fx: null, fxK: 0, loc: 0, rnd: Math.random, dots: [] };
+function worldInit(r) { W.r = r; W.sp = r.sp; W.cv = $('world'); W.x = W.cv.getContext('2d'); W.ag.clear(); W.parts = []; W.preds = []; W.dots = []; W.sweep = null; W.flags = []; W.fx = null; W.fxK = 0; W.bgKey = ''; W.rnd = makeRng(r.seed, 'fx'); worldResize(); for (const id of r.init) agentAdd(id, 1); }
+function worldResize() {
+  const st = $('stage'); if (!st || !W.cv || !W.r) return; const rc = st.getBoundingClientRect(); if (rc.width < 10 || rc.height < 10) return; const s = spriteOf(W.sp, W.r.all[0].g, false), area = s.width * s.height, n = W.r.N0 * 1.1;
+  let sc = 1; for (const q of [4, 3.5, 3, 2.5, 2, 1.75, 1.5, 1.25, 1]) { if (n * area / ((rc.width / q) * (rc.height / q)) <= .4) { sc = q; break; } }
+  W.sc = sc; W.w = Math.max(100, Math.ceil(rc.width / sc)); W.h = Math.max(70, Math.ceil(rc.height / sc)); W.cv.width = W.w; W.cv.height = W.h; W.cv.style.width = W.w * sc + 'px'; W.cv.style.height = W.h * sc + 'px'; W.bgKey = '';
+}
+function agentAdd(id, alpha) { const i = W.r.all[id], s = W.r.slots[i.slot]; W.ag.set(id, { id, i, x: s.x, y: s.y, hx: s.x, hy: s.y, tx: s.x, ty: s.y, next: 0, al: alpha, die: 0, flip: (id * 7919) % 2 === 0, hit: 0 }); }
+function worldBg() {
+  const key = W.w + 'x' + W.h + W.sp.biome + W.flags.slice().sort().join(); if (key === W.bgKey && W.bg) return W.bg; W.bgKey = key; const B = DATA.biomes[W.sp.biome], P = B.pal, c = document.createElement('canvas'); c.width = W.w; c.height = W.h; const g = c.getContext('2d'), r = makeRng(W.sp.id, 'bg'), w = W.w, h = W.h, has = f => W.flags.includes(f), snow = has('snow'), dry = has('dry'), soot = has('soot');
+  const noise = (x0, y0, x1, y1, col, d) => { g.fillStyle = col; const n = Math.floor((x1 - x0) * (y1 - y0) * d); for (let i = 0; i < n; i++) g.fillRect((x0 + r() * (x1 - x0)) | 0, (y0 + r() * (y1 - y0)) | 0, 1, 1); };
+  g.fillStyle = P[0]; g.fillRect(0, 0, w, h); const st = B.style;
+  if (st === 'stream') { g.fillStyle = P[2]; g.fillRect(0, 0, w, h); noise(0, 0, w, h, P[3], .08); for (let i = 0; i < h / 3; i++) { g.fillStyle = r() < .5 ? P[4] : P[3]; g.fillRect(r() * w, r() * h, 4 + r() * 12, 1); } for (let i = 0; i < w * h / 900; i++) { g.fillStyle = r() < .5 ? P[5] : '#1B3230'; const q = 2 + r() * 4; g.fillRect(r() * w, r() * h, q, q * .6); } g.fillStyle = P[0]; for (let x = 0; x < w; x++) { const a = 4 + Math.sin(x / 11) * 2 + r() * 2, b = 5 + Math.sin(x / 9 + 2) * 2 + r() * 2; g.fillRect(x, 0, 1, a); g.fillRect(x, h - b, 1, b); } if (dry) { g.fillStyle = 'rgba(120,100,60,.18)'; g.fillRect(0, 0, w, h); } }
+  else for (let z = 0; z < 24; z++) { const x0 = (z % 6) / 6 * w, y0 = Math.floor(z / 6) / 4 * h, x1 = x0 + w / 6, y1 = y0 + h / 4, T = B.mask[z]; if (T === 'W') { g.fillStyle = B.water; if (st === 'ice' || st === 'volcanic') { g.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); noise(x0, y0, x1, y1, 'rgba(160,200,210,.2)', .03); if (st === 'ice' || Math.floor(z / 6) === 3) { g.fillStyle = P[0]; for (let x = x0; x < x1; x++) g.fillRect(x, y0, 1, 2 + r() * 3); } } else { const k = dry ? .62 : 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) * .4 * k, ry = (y1 - y0) * .32 * k; for (let y = -ry; y <= ry; y++) { const q = rx * Math.sqrt(1 - (y * y) / (ry * ry)) + r() * 2; g.fillRect(cx - q, cy + y, q * 2, 1); } noise(cx - rx, cy - ry, cx + rx, cy + ry, 'rgba(160,200,210,.18)', .03); } } if (T === 'P') { g.fillStyle = P[2]; g.fillRect(x0, y0 + (y1 - y0) * .3, x1 - x0 + 1, (y1 - y0) * .4); noise(x0, y0 + (y1 - y0) * .3, x1, y0 + (y1 - y0) * .7, P[0], .05); } if (T === 'S') { g.fillStyle = P[3]; g.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); } }
+  if (st === 'savanna') { noise(0, 0, w, h, dry ? P[2] : P[1], .1); noise(0, 0, w, h, dry ? '#5A5434' : P[2], dry ? .06 : .03); for (let i = 0; i < 6; i++) { const x = r() * w, y = 8 + r() * (h - 20); g.fillStyle = '#1C2416'; g.fillRect(x, y, 1, 5); g.fillStyle = P[3]; g.fillRect(x - 6, y - 2, 13, 2); g.fillRect(x - 4, y - 3, 9, 1); } }
+  if (st === 'forest') { noise(0, 0, w, h, P[1], .08); for (let i = 0; i < w * h / 2600; i++) { const x = r() * w, y = r() * h, th = 4 + r() * 4; g.fillStyle = P[2]; for (let k = 0; k < th; k++) g.fillRect(x - k / 2, y + k, k + 1, 1); if (snow) { g.fillStyle = '#7E8C8E'; g.fillRect(x - 1, y + 1, 2, 1); } } if (snow) { noise(0, 0, w, h, '#46555A', .09); noise(0, 0, w, h, '#62727A', .02); } if (dry) noise(0, 0, w, h, '#5A5434', .06); }
+  if (st === 'ice') { noise(0, 0, w, h * .75, P[1], .12); noise(0, 0, w, h * .75, P[3], .06); for (let i = 0; i < 7; i++) { let x = r() * w, y = r() * h * .66; g.fillStyle = P[2]; for (let k = 0; k < 22; k++) { if (y < h * .73) g.fillRect(x, y, 1, 1); x += 1; y += r() < .5 ? 1 : -1; } } if (snow) noise(0, 0, w, h * .75, '#93A5AE', .035); if (dry) noise(0, 0, w, h * .75, '#2E4C5C', .07); }
+  if (st === 'volcanic') { noise(0, 0, w, h * .75, P[1], .1); for (let i = 0; i < (dry ? 8 : 34); i++) { g.fillStyle = P[2]; g.fillRect(r() * w, r() * h * .72, 3 + r() * 5, 2); } for (let i = 0; i < 10; i++) { g.fillStyle = '#1C1B1A'; g.fillRect(r() * w, r() * h * .72, 4 + r() * 4, 2); } if (!dry) noise(0, 0, w, h * .75, '#3A4A2A', .05); }
+  if (st === 'trunks') { noise(0, 0, w, h, P[1], .1); const n = Math.max(7, Math.round(w / 26)); for (let i = 0; i < n; i++) { const x = (i + .15 + r() * .3) * w / n, tw = w / n * .62; g.fillStyle = soot ? '#33312E' : '#8B917F'; g.fillRect(x, 0, tw, h); noise(x, 0, x + tw, h, soot ? '#24221F' : '#A7AD9B', .22); noise(x, 0, x + tw, h, soot ? '#45423D' : '#6E7464', .1); for (let k = 0; k < h / 9; k++) { g.fillStyle = soot ? '#1B1A18' : '#4E5246'; g.fillRect(x + r() * tw * .6, r() * h, 2 + r() * 4, 1); } } if (snow) noise(0, 0, w, h, '#A8B8C0', .02); }
+  if (st === 'lawn') { noise(0, 0, w, h, dry ? '#5A5A3A' : P[1], .14); noise(0, 0, w, h, P[4], .05); if (snow) noise(0, 0, w, h, '#8A9A92', .08); if (dry) noise(0, 0, w, h, '#6A6040', .06); }
+  W.bg = c; return c;
+}
+function worldStep(dt, now) {
+  const still = W.sp.still, rd = W.rnd, fast = W.sp.fast;
+  for (const a of W.ag.values()) {
+    if (a.die) { if (now < a.die) continue; a.al -= dt / (fast ? .18 : .45); if (a.al <= 0) W.ag.delete(a.id); continue; }
+    if (a.al < 1) a.al = Math.min(1, a.al + dt / (fast ? .15 : .4)); if (still || RM) continue;
+    if (now > a.next) { a.tx = Math.max(.02, Math.min(.98, a.hx + (rd() - .5) * .05)); a.ty = Math.max(.06, Math.min(.97, a.hy + (rd() - .5) * .05)); a.next = now + 1200 + rd() * 3200; }
+    const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), s = Math.min(d, .016 * dt); if (d > .001) { a.x += dx / d * s; a.y += dy / d * s; if (Math.abs(dx) > .004) a.flip = dx < 0; }
+  }
+}
+function worldDraw(now) {
+  const x = W.x; if (!x || !W.r) return; const w = W.w, h = W.h, sp = W.sp; x.imageSmoothingEnabled = false; x.globalAlpha = 1; x.drawImage(worldBg(), 0, 0);
+  const list = Array.from(W.ag.values()).sort((a, b) => a.y - b.y || a.id - b.id), tM = PL.t, mat = sp.life.mat * .6, sel = W.loc, mh = W.sc >= 2.4 ? 1 : 2;
+  for (const a of list) {
+    const s = spriteOf(sp, a.i.g, !sp.fast && tM - a.i.b < mat); const X = Math.round(a.x * w - s.width / 2), Y = Math.round(a.y * h - s.height); x.globalAlpha = Math.max(0, a.al);
+    if (a.flip && !sp.still) { x.save(); x.translate(X + s.width, Y); x.scale(-1, 1); x.drawImage(s, 0, 0); x.restore(); } else x.drawImage(s, X, Y);
+    if (sel >= 0) { const bw = Math.max(5, Math.round(s.width * .55)), bx = X + Math.round((s.width - bw) / 2), by = Y + s.height; x.fillStyle = OUTLINE; x.fillRect(bx - 1, by - 1, bw + 2, mh + 2); x.fillStyle = VCOL[a.i.g[sel] % VCOL.length]; x.fillRect(bx, by, bw, mh); }
+    if (a.hit && now >= a.die - 260 && now < a.die + 120) { x.fillStyle = a.hit; x.globalAlpha = .75; x.fillRect(X + 1, Y + 1, s.width - 2, s.height - 2); }
+  }
+  x.globalAlpha = 1;
+  for (const p of W.preds) { const k = (now - p.t0) / p.dur; if (k < 0 || k > 1) continue; const s = predSprite(sp.predSprite), u = k < .5 ? k / .5 : (1 - k) / .5, px = p.sx + (p.ex - p.sx) * u; const X = Math.round(px * w - s.width / 2), Y = Math.round(p.ey * h - s.height); const right = k < .5 ? p.ex > p.sx : p.ex < p.sx; if (right) x.drawImage(s, X, Y); else { x.save(); x.translate(X + s.width, Y); x.scale(-1, 1); x.drawImage(s, 0, 0); x.restore(); } } W.preds = W.preds.filter(p => now - p.t0 < p.dur);
+  /* 휩쓸고 지나가는 재해 */
+  const S = W.sweep; if (S) { const k = (now - S.t0) / 1200, fade = Math.max(0, 1 - (now - S.t0 - 1500) / 900), front = S.lo + (S.cut - S.lo) * Math.min(1, k); if (fade <= 0) W.sweep = null; else { const C = { avalanche: ['#E4ECEF', '#B8C6CC', '#8C9AA0'], water: ['#2F6C8C', '#3F86A8', '#7FB4C8'], fire: ['#F0A03A', '#E4572E', '#6A2A18'], wind: ['#A8B4A8', '#6E7C6E', '#4A564A'] }[S.fx] || ['#8A7A5A', '#6A5C42', '#4A4030']; const col = W.sp.id === 'penguin' || S.fx !== 'avalanche' ? C : ['#8A7250', '#6A563A', '#4C3E2A']; const q = 3; for (let yy = 0; yy < h; yy += q) for (let xx = 0; xx < w; xx += q) { const p = xx / w * S.cx + yy / h * S.sy + (W.rnd() - .5) * .03; if (p > front) continue; const near = front - p < .12; x.globalAlpha = (near ? .85 : .42) * fade * (W.rnd() < .75 ? 1 : .5); x.fillStyle = col[(W.rnd() * 3) | 0]; x.fillRect(xx, yy, q, q); } x.globalAlpha = 1; } }
+  /* 날씨와 분위기 */
+  if (W.fx) W.fxK = Math.min(1, W.fxK + .04); else W.fxK = Math.max(0, W.fxK - .03); const f = W.fx || W.fxL; if (f && W.fxK > 0) { W.fxL = f; const tint = { snow: ['#9FC4E0', .2], rain: ['#1A3048', .3], heat: ['#F08A3A', .2], dry: ['#C89A4A', .22], dim: ['#0A0E0C', .3], sick: ['#7A4A9A', .2], wind: ['#8A9A8A', .1], pred: ['#4A1410', .14] }[f]; if (tint) { x.globalAlpha = tint[1] * W.fxK; x.fillStyle = tint[0]; x.fillRect(0, 0, w, h); x.globalAlpha = 1; }
+    if ((f === 'snow' || f === 'rain' || f === 'wind') && !RM) { const n = Math.round(w * h / 260); while (W.parts.length < n) W.parts.push({ x: W.rnd() * w, y: W.rnd() * h, v: .5 + W.rnd() }); x.globalAlpha = .75 * W.fxK; x.fillStyle = f === 'snow' ? '#F0F6F8' : (f === 'rain' ? '#9FC0D8' : '#B8C4A8'); for (const p of W.parts) { if (f === 'snow') { p.x += 1.6 * p.v; p.y += .9 * p.v; x.fillRect(p.x, p.y, 1, 1); } else if (f === 'rain') { p.y += 4 * p.v; p.x -= .6; x.fillRect(p.x, p.y, 1, 3); } else { p.x += 3 * p.v; x.fillRect(p.x, p.y, 3, 1); } if (p.y > h) { p.y = 0; p.x = W.rnd() * w; } if (p.x > w) p.x = 0; if (p.x < 0) p.x = w; } x.globalAlpha = 1; } } if (!W.fxK) W.parts.length = 0;
+}
+function worldKill(id, cause, now, spread) {
+  const a = W.ag.get(id); if (!a || a.die) return; a.die = now; const rec = cause && cause[0] === 'e' ? W.r.recs[+cause.slice(1)] : null; if (!rec) return;
+  if (rec.ev.k === 'luck') { const p = a.hx * Math.cos(rec.th) + a.hy * Math.sin(rec.th); a.die = now + 1150 * Math.max(0, Math.min(1, (p - rec.lo) / Math.max(.01, rec.cut - rec.lo))); return; }
+  a.die = now + W.rnd() * spread; a.hit = { snow: '#CFE4F2', heat: '#F0A060', dry: '#D8B070', sick: '#B080D8', pred: '#E4572E', rain: '#7FA8C8', dim: '#6A7A70', wind: '#C8D0B8' }[rec.ev.fx] || '#E4572E';
+  if (rec.ev.fx === 'pred' && !RM && W.preds.length < 14) { const side = a.x < .5 ? -.06 : 1.06; W.preds.push({ t0: a.die - 520, dur: 1040, sx: side, ex: a.x, ey: a.y + .01 }); }
+}
+function worldSweep(rec, now) { W.sweep = { t0: now, fx: rec.ev.fx, lo: rec.lo, cut: rec.cut, cx: Math.cos(rec.th), sy: Math.sin(rec.th) }; }
+
+/* ===== 화면 도우미 ===== */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function typical(sp) { return sp.loci.map(l => { let b = 0; l.vs.forEach((v, j) => { if ((v.f || 0) > (l.vs[b].f || 0)) b = j; }); return b; }); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svg(tag, at, par) { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+let curScr = 'scr-start';
+function showScreen(id) { curScr = id; for (const s of document.querySelectorAll('.screen')) { if (s.id === id) { s.style.display = id === 'scr-result' || id === 'scr-species' ? 'block' : 'flex'; requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('on'))); } else { s.classList.remove('on'); s.style.display = 'none'; } } }
+function copyText(s, btn) { const ok = () => { btn.classList.add('copied'); setTimeout(() => btn.classList.remove('copied'), 1300); }; try { navigator.clipboard.writeText(s).then(ok, ok); } catch (e) { ok(); } }
+
+/* ===== ① 첫 화면 장식: 여러 종이 천천히 지나간다 ===== */
+const DECO = { on: false, a: [] };
+function startDeco() {
+  const cv = $('start-deco'), x = cv.getContext('2d'); const fit = () => { cv.width = Math.ceil(innerWidth / 3); cv.height = Math.ceil(innerHeight / 3); }; fit(); window.addEventListener('resize', fit); DECO.on = true; DECO.a = [];
+  for (let i = 0; i < 26; i++) { const sp = DATA.species[i % DATA.species.length]; DECO.a.push({ sp, g: sp.loci.map(l => l.hid ? 0 : Math.floor(Math.random() * l.vs.length)), x: Math.random(), y: .12 + .84 * Math.random(), v: (sp.still ? 0 : .004 + Math.random() * .006) * (Math.random() < .5 ? -1 : 1) }); } DECO.a.sort((a, b) => a.y - b.y); let last = performance.now();
+  (function loop(now) { if (!DECO.on) return; const dt = Math.min(.1, (now - last) / 1000); last = now; x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); for (const a of DECO.a) { if (!RM) a.x += a.v * dt; if (a.x > 1.08) a.x = -.08; if (a.x < -.08) a.x = 1.08; const s = spriteOf(a.sp, a.g, false), mid = Math.abs(a.x - .5) < .3 && Math.abs(a.y - .5) < .22; x.globalAlpha = mid ? .1 : .42; const X = Math.round(a.x * cv.width), Y = Math.round(a.y * cv.height - s.height); if (a.v < 0) { x.save(); x.translate(X + s.width, Y); x.scale(-1, 1); x.drawImage(s, 0, 0); x.restore(); } else x.drawImage(s, X, Y); } requestAnimationFrame(loop); })(last);
+}
+
+/* ===== ② 종 선택 ===== */
+const SET = { N: DATA.limits.N[2], Y: DATA.limits.Y[2], sp: null };
+function setVal(k, v, from) {
+  const L = DATA.limits[k]; const raw = Number(v), ok = /^\d+$/.test(String(v).trim()); SET[k] = ok ? clampN(raw, L) : SET[k]; const rg = $('rg-' + k), inp = $('in-' + k); rg.value = SET[k]; rg.style.setProperty('--p', (100 * (SET[k] - L[0]) / (L[1] - L[0])) + '%'); if (from !== 'typing') inp.value = SET[k];
+  $('msg-' + k).textContent = ok && (raw > L[1] || (raw < L[0] && from !== 'typing')) && from !== 'bar' ? L[0] + '부터 ' + L[1] + '까지 정할 수 있습니다.' : '';
+}
+function buildSpecies() {
+  const g = $('sp-grid'); g.innerHTML = ''; for (const sp of DATA.species) { const b = el('button', 'app'); const ic = el('span', 'app-ic'), cv = el('canvas'); drawIcon(cv, sp, typical(sp), 6); ic.appendChild(cv); b.append(ic, el('span', 'app-nm', sp.name)); b.onclick = () => openSeed(sp); g.appendChild(b); }
+  for (const k of ['N', 'Y']) { const L = DATA.limits[k], rg = $('rg-' + k), inp = $('in-' + k); rg.min = L[0]; rg.max = L[1]; rg.step = 1; rg.oninput = () => { const s = L[3]; let v = Math.round(rg.value / s) * s; v = Math.max(L[0], Math.min(L[1], v)); setVal(k, v, 'bar'); }; rg.onkeydown = e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); setVal(k, Math.max(L[0], Math.min(L[1], SET[k] + d * L[3])), 'bar'); } }; inp.oninput = () => { inp.value = inp.value.replace(/[^\d]/g, ''); if (inp.value) setVal(k, inp.value, 'typing'); }; inp.onfocus = () => inp.select(); inp.onblur = inp.onchange = () => { if (inp.value !== String(SET[k])) setVal(k, inp.value || SET[k]); }; inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); }; setVal(k, SET[k]); }
+}
+function goSpecies() { DECO.on = false; stopPlay(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } showScreen('scr-species'); }
+function goHome() { stopPlay(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } showScreen('scr-start'); if (!DECO.on) startDeco(); }
+
+/* ===== ③ 시드 ===== */
+function openSeed(sp) { SET.sp = sp.id; drawIcon($('seed-icon'), sp, typical(sp), 4); $('seed-name').textContent = sp.name; $('seed-set').textContent = SET.N + sp.unit + ' · ' + SET.Y + '년'; $('seed-in').value = ''; showScreen('scr-seed'); }
+let busy = false;
+function generate() {
+  if (busy) return; busy = true; const raw = $('seed-in').value, norm = normSeed(raw), bo = $('blackout'), line = $('bo-line'), note = $('bo-note'), slots = $('bo-slots'); line.classList.remove('on'); note.classList.remove('on'); slots.innerHTML = ''; bo.classList.add('on'); $('seed-in').blur();
+  if (norm) { setTimeout(() => { launch(norm); setTimeout(() => { bo.classList.remove('on'); busy = false; }, 120); }, 700); return; }
+  const seed = randomSeed(), bad = raw.trim().length > 0; setTimeout(() => {
+    launch(seed); const els = []; for (let i = 0; i < seed.length; i++) { const e = el('div', 'bo-slot', SEED_CHARS[Math.floor(Math.random() * 32)]); slots.appendChild(e); els.push(e); } line.classList.add('on'); const t0 = performance.now(), per = RM ? 60 : 2000 / seed.length; let lf = 0;
+    (function spin(now) { const q = now - t0; if (now - lf > 50) { lf = now; for (const e of els) if (!e.classList.contains('fix')) e.textContent = SEED_CHARS[Math.floor(Math.random() * 32)]; } els.forEach((e, i) => { if (!e.classList.contains('fix') && q >= per * (i + 1)) { e.textContent = seed[i]; e.classList.add('fix'); } }); if (els.every(e => e.classList.contains('fix'))) { if (bad) note.classList.add('on'); setTimeout(() => { bo.classList.remove('on'); setTimeout(() => { line.classList.remove('on'); note.classList.remove('on'); busy = false; }, 500); }, bad ? 2000 : 1100); return; } requestAnimationFrame(spin); })(performance.now());
+  }, 520);
+}
+/* 계산하고 진행 화면을 준비한다 (암전 속에서 부른다) */
+function launch(seed) { const r = simulate(seed, SET.sp, SET.N, SET.Y); r.nar = narrate(r); try { history.replaceState(null, '', '#' + r.sp.id + '-' + seed + '-' + r.N0 + '-' + r.Y); } catch (e) { } showScreen('scr-play'); preparePlay(r); }
+/* 결과 화면 등에서 바로 시작할 때 */
+function startRun(spId, seed, N, Y) { if (busy) return; busy = true; SET.sp = spId; if (N) SET.N = clampN(N, DATA.limits.N); if (Y) SET.Y = clampN(Y, DATA.limits.Y); setVal('N', SET.N); setVal('Y', SET.Y); DECO.on = false; stopPlay(); const bo = $('blackout'); $('bo-line').classList.remove('on'); $('bo-note').classList.remove('on'); bo.classList.add('on'); setTimeout(() => { launch(seed); setTimeout(() => { bo.classList.remove('on'); busy = false; }, 120); }, 650); }
+
+/* ===== 시작 ===== */
+function boot() {
+  prepSpecies(); buildSpecies(); startDeco(); $('btn-start').onclick = goSpecies; $('seed-go').onclick = generate; $('seed-back').onclick = goSpecies; $('seed-in').onkeydown = e => { if (e.key === 'Enter') generate(); }; bindPlay();
+  const m = (location.hash || '').slice(1).split('-'); if (m.length >= 2 && SPMAP[m[0]] && normSeed(m[1])) startRun(m[0], normSeed(m[1]), m[2] || 100, m[3] || 100);
+}
+
+/* ===== ④ 진행 화면 ===== */
+const PL = { r: null, t: 0, st: 'idle', paused: false, speed: 1, acc: 0, last: 0, raf: 0, queue: [], ev: null, pin: -1, dirty: false, tm: 0, rows: [] };
+const TICK = 110; /* ×1에서 한 달이 지나가는 시간(ms) */
+function stopPlay() { cancelAnimationFrame(PL.raf); clearTimeout(PL.tm); PL.st = 'idle'; PL.raf = 0; PL.queue = []; $('modal').hidden = true; $('intro').hidden = true; $('ending').hidden = true; }
+function envFlags(e) { const f = new Set(e.f || []); const c = e.c; if (c.cold || c.frost || c.snow) f.add('snow'); if (c.drought || c.dry) f.add('dry'); if ((c.warm || c.rain) && W.sp && W.sp.biome === 'seaice') f.add('dry'); return Array.from(f); }
+function preparePlay(r) {
+  stopPlay(); Object.assign(PL, { r, t: 0, paused: false, speed: PL.speed || 1, acc: 0, queue: [], ev: null, pin: -1 }); const sp = r.sp; $('ph-title').textContent = '생명의 진화 · ' + sp.name; $('ph-seed').textContent = '현재 시드 ' + r.seed; $('ph-seed').onclick = () => copyText(r.seed, $('ph-seed')); $('b-pause').textContent = '일시정지'; $('b-speed').textContent = '×' + PL.speed; $('paused').hidden = true; $('evbar').hidden = true; $('feed').innerHTML = ''; setTab('vars');
+  W.sp = sp; buildVars(); const first = r.nar.scenes.sel; selectLocus(first ? first.res.main : 0); setTime(); setEnvName(0); worldInit(r); W.flags = envFlags(r.plan.env[0]); drawStrip(); updateVars(); showIntro(); PL.last = performance.now(); PL.raf = requestAnimationFrame(loop);
+}
+function showIntro() {
+  const r = PL.r, sp = r.sp, box = $('intro-pics'); box.innerHTML = ''; const seen = new Set(); let k = 0; for (const id of r.init) { const key = r.all[id].g.join(''); if (seen.has(key)) continue; seen.add(key); const c = el('canvas'); drawIcon(c, sp, r.all[id].g, 3); box.appendChild(c); if (++k >= 7) break; }
+  $('intro-name').textContent = sp.name; $('intro-sci').textContent = sp.sci; $('intro-text').textContent = sp.place + '에 ' + sp.name + ' ' + r.N0 + josa(sp.unit, '이') + (sp.sexless ? ' 자라고' : ' 살고') + ' 있습니다. 저마다 조금씩 다른 변이를 가지고 있습니다. ' + r.plan.sc.open + ' 앞으로 ' + r.Y + '년 동안 이 집단은 어떻게 변할까요?'; $('intro').hidden = false; PL.st = 'intro'; $('intro-go').onclick = () => { $('intro').hidden = true; PL.st = 'run'; PL.last = performance.now(); }; setTimeout(() => { try { $('intro-go').focus({ preventScroll: true }); } catch (e) { } }, 900);
+}
+function loop(now) {
+  const dt = Math.min(.12, (now - PL.last) / 1000); PL.last = now; worldStep(PL.paused ? 0 : dt, now); worldDraw(now);
+  if (PL.st === 'run' && !PL.paused) { PL.acc += dt * 1000 * PL.speed; let g = 0; while (PL.st === 'run' && g++ < 40) { const q = PL.ev && PL.ev.ev.k !== 'luck' ? Math.max(TICK, Math.min(620, 2600 / PL.ev.ev.D)) : TICK; if (PL.acc < q) break; PL.acc -= q; tick(now, q / PL.speed); } if (PL.acc > 900) PL.acc = 0; }
+  if (PL.dirty) { PL.dirty = false; updateVars(); drawStrip(); setTime(); } PL.raf = requestAnimationFrame(loop);
+}
+function tick(now, ms) {
+  const r = PL.r, t = PL.t; if (t >= r.T || !r.Ns[t]) return finish(); const tk = r.ticks[t]; let hold = 0;
+  if (tk.env >= 0) { W.flags = envFlags(r.plan.env[tk.env]); setEnvName(tk.env); }
+  if (tk.e0 >= 0) { const q = r.recs[tk.e0]; PL.ev = q; showEvent(q); if (q.res && PL.pin < 0) selectLocus(q.ev.k === 'luck' ? q.res.locs[0] : q.res.main); if (q.ev.k === 'luck') { worldSweep(q, now); hold = 2300; } else W.fx = q.ev.fx; }
+  for (const id of tk.d) worldKill(id, r.all[id].c, now, Math.max(60, ms * .8)); for (const id of tk.b) { agentAdd(id, 0); }
+  PL.t = t + 1; PL.dirty = true; for (const f of r.nar.feed) if (f.t === t && !f.major) pushFeed(f);
+  if (tk.e1 >= 0) { PL.ev = null; W.fx = null; if (!hold) hold = 750; }
+  const ds = r.nar.dialogs.filter(d => d.t === t); if (ds.length) { PL.queue = ds; PL.st = 'wait'; clearTimeout(PL.tm); PL.tm = setTimeout(nextModal, RM ? 60 : Math.max(120, hold || 160) / Math.sqrt(PL.speed)); } else if (tk.e1 >= 0) hideEvent();
+}
+function finish() { if (PL.st === 'end') return; PL.st = 'end'; const r = PL.r, n = r.Ns[r.T]; $('end-line').textContent = n ? r.Y + '년이 지났습니다.' : tLab(PL.t) + ' 만에 집단이 모두 사라졌습니다.'; $('ending').hidden = false; const go = () => { clearTimeout(PL.tm); $('ending').hidden = true; toResult(); }; $('ending').onclick = go; PL.tm = setTimeout(go, 2400); }
+function toResult() { const r = PL.r; stopPlay(); showResult(r); }
+
+/* --- 글자 --- */
+function setTime() { $('ph-time').textContent = PL.t ? tLab(PL.t) : '시작'; }
+function setEnvName(i) { $('ph-sub').textContent = PL.r.plan.env[i].n; }
+function showEvent(q) { $('evcat').textContent = q.ev.cat; $('evt').textContent = q.ev.title; $('evs').textContent = q.ev.say; $('evbar').hidden = false; }
+function hideEvent() { $('evbar').hidden = true; }
+function pushFeed(f, box) { if (f.cat === '시작' && !box) { const d = el('div', 'fi'), h = el('div', 'fh'); h.append(el('span', 'ft mono', '시작')); d.append(h, el('p', '', f.text)); $('feed').appendChild(d); return d; } const b = box || $('feed'), d = el('div', 'fi' + (f.major ? ' major' : '')), h = el('div', 'fh'); h.append(el('span', 'ft mono', tLab(f.t + 1)), el('span', 'evcat', f.cat)); d.append(h, el('p', '', f.text)); b.appendChild(d); if (!box) b.scrollTop = b.scrollHeight; return d; }
+
+/* --- 변이 비율 칸 --- */
+function buildVars() {
+  const r = PL.r, sp = r.sp, box = $('vars'); box.innerHTML = ''; PL.rows = []; sp.loci.forEach((l, i) => {
+    const sec = el('section', 'vl'), hd = el('button', 'vh'); hd.append(el('span', '', l.n), el('em', '', '색으로 표시 중')); hd.title = '누르면 이 형질을 색으로 표시합니다'; hd.onclick = () => { PL.pin = PL.pin === i ? -1 : i; selectLocus(i); }; sec.appendChild(hd); const rows = l.vs.map((v, j) => { const d = el('div', 'vr'), sq = el('i', 'sq'), pc1 = el('b', 'mono'), bar = el('div', 'vb'), fill = el('i'), st = el('u'); sq.style.background = VCOL[j]; fill.style.background = VCOL[j]; const p0 = r.cnt[i][j][0] / r.N0; st.style.left = (100 * p0) + '%'; st.title = '처음 ' + pc(p0) + '%'; if (!p0) st.hidden = true; bar.append(fill, st); d.append(sq, el('span', 'vn', v.n), pc1, bar); sec.appendChild(d); return { d, pc1, fill, seen: p0 > 0, v: j }; }); box.appendChild(sec); PL.rows.push({ sec, rows, l: i, hid: !!l.hid });
+  });
+}
+function updateVars() { const r = PL.r, t = PL.t, N = r.Ns[t] || 0; for (const s of PL.rows) { let any = !s.hid; for (const q of s.rows) { const n = r.cnt[s.l][q.v][t]; if (n > 0) q.seen = true; if (s.hid && q.v > 0 && q.seen) any = true; q.d.hidden = !q.seen; q.d.classList.toggle('gone', q.seen && n === 0); q.pc1.textContent = n ? pc(n / N) + '%' : '사라짐'; q.fill.style.width = (N ? 100 * n / N : 0) + '%'; } s.sec.hidden = !any; } $('st-n').textContent = N + r.sp.unit; }
+function selectLocus(i) { W.loc = i; PL.rows.forEach(s => s.sec.classList.toggle('on', s.l === i)); if (PL.st === 'idle' || PL.paused || PL.st === 'modal' || PL.st === 'intro') PL.dirty = true; }
+function setTab(k) { $('pg').dataset.tab = k; $('tab-vars').classList.toggle('on', k === 'vars'); $('tab-feed').classList.toggle('on', k === 'feed'); if (k === 'feed') $('feed').scrollTop = $('feed').scrollHeight; }
+
+/* --- 집단 크기 띠 --- */
+function drawStrip() {
+  const r = PL.r, cv = $('strip'), bx = cv.parentElement.getBoundingClientRect(); if (bx.width < 20) return; const d = Math.min(2, devicePixelRatio || 1), w = Math.floor(bx.width - 2), h = Math.floor(cv.clientHeight || 52); if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; } const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  const L = w < 480 ? 84 : 112, Rr = w - 14, B = h - 15, T0 = 4; let mx = r.N0 * 1.25; for (let i = 0; i <= PL.t; i++) if (r.Ns[i] > mx) mx = r.Ns[i]; const X = t => L + (Rr - L) * t / r.T, Y = n => B - (B - T0) * n / (mx * 1.04);
+  x.font = '10.5px ' + getComputedStyle(document.body).fontFamily; x.fillStyle = '#8FAE9F'; x.textAlign = 'center'; x.strokeStyle = 'rgba(149,213,178,.14)'; x.lineWidth = 1; const st = r.Y <= 60 ? 10 : (r.Y <= 120 ? 20 : 50); for (let y = 0; y <= r.Y; y += st) { const q = Math.round(X(y * 12)) + .5; x.beginPath(); x.moveTo(q, T0); x.lineTo(q, B); x.stroke(); x.textAlign = y === 0 ? 'left' : (y === r.Y ? 'right' : 'center'); x.fillText(y === 0 ? '시작' : y + '년', y === 0 ? L : (y === r.Y ? Rr + 6 : q), h - 3); }
+  for (const q of r.recs) if (q.t0 < PL.t) { x.fillStyle = 'rgba(232,245,233,.16)'; const a = X(q.t0), b = Math.max(a + 2, X(Math.min(PL.t, q.t1 + 1))); x.fillRect(a, T0, b - a, B - T0); }
+  x.beginPath(); for (let i = 0; i <= PL.t; i++) { const px = X(i), py = Y(r.Ns[i]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.strokeStyle = '#95D5B2'; x.lineWidth = 1.8; x.stroke(); x.fillStyle = '#E8F5E9'; x.fillRect(X(PL.t) - 2, Y(r.Ns[PL.t]) - 2, 4, 4);
+}
+
+/* --- 대화상자 --- */
+function nextModal() {
+  const d = PL.queue.shift(); if (!d) { $('modal').hidden = true; hideEvent(); PL.st = 'run'; PL.acc = 0; PL.last = performance.now(); return; } PL.st = 'modal'; hideEvent(); const r = PL.r; $('m-cat').textContent = d.cat; $('m-time').textContent = d.meta || tLab(d.t + 1); $('m-title').textContent = d.title; $('m-body').textContent = d.body; const f = $('m-fig'); f.innerHTML = ''; buildFig(f, r, d); if (PL.pin < 0 && d.l != null) selectLocus(d.l); $('modal').hidden = false; $('modal-box').scrollTop = 0; const b = $('modal-box'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; try { $('m-ok').focus({ preventScroll: true }); } catch (e) { } const fd = r.nar.feed.find(q => q.major && q.t === d.t && q.text === d.title && !q.done); if (fd) { fd.done = 1; pushFeed(fd); } }
+function legend(sp, l, v) { const s = el('span', 'lg'), i = el('i', 'sq'); i.style.background = VCOL[v]; s.append(i, document.createTextNode(sp.loci[l].vs[v].n)); return s; }
+function buildFig(box, r, d) {
+  const sp = r.sp;
+  if (d.kind === 'sel') for (const l of d.locs) { const q = d.rec, g = el('div', 'fg'); g.appendChild(el('div', 'fg-h', sp.loci[l].n + '에 따른 살아남은 비율')); sp.loci[l].vs.forEach((v, j) => { const b = q.B[l][j], s = q.S[l][j]; if (!b) return; const w = el('div', 'fg-r'), bar = el('div', 'fg-b'), i = el('i'); i.style.width = (100 * s / b) + '%'; i.style.background = VCOL[j]; bar.appendChild(i); w.append(legend(sp, l, j), bar, el('b', 'mono', pc(s / b) + '%'), el('small', 'mono', s + '/' + b)); g.appendChild(w); }); box.appendChild(g); }
+  if (d.kind === 'luck') for (const l of d.locs) { const q = d.rec, g = el('div', 'fg'); g.appendChild(el('div', 'fg-h', sp.loci[l].n + '의 비율')); for (const [nm, C, n] of [['재해 전', q.B[l], q.NB], ['재해 뒤', q.S[l], q.NB - q.dead]]) { const w = el('div', 'fg-s'), bar = el('div', 'fg-k'); C.forEach((c, j) => { if (!c) return; const i = el('i', 'mono', c / n >= .09 ? pc(c / n) + '%' : ''); i.style.width = (100 * c / n) + '%'; i.style.background = VCOL[j]; bar.appendChild(i); }); w.append(el('span', '', nm), bar); g.appendChild(w); } const lg = el('div', 'fg-l'); sp.loci[l].vs.forEach((v, j) => { if (q.B[l][j]) lg.appendChild(legend(sp, l, j)); }); g.appendChild(lg); box.appendChild(g); }
+  if (d.kind === 'gone') { const g = el('div', 'fg'); g.appendChild(el('div', 'fg-h', sp.loci[d.l].vs[d.v].n + '의 비율이 변한 모습')); g.appendChild(lineFig(r, d.l, d.v, d.g.t + 1)); box.appendChild(g); }
+  if (d.kind === 'new') { const n = r.news.find(q => q.t === d.t && q.l === d.l && q.v === d.v), g = el('div', 'fg-new'), a = r.all[n.id], base = a.g.slice(); let top = 0; r.sp.loci[d.l].vs.forEach((v, j) => { if (j !== d.v && r.cnt[d.l][j][n.t] > r.cnt[d.l][top][n.t]) top = j; }); base[d.l] = top; for (const [gg, v] of [[base, top], [a.g, d.v]]) { const w = el('div'), c = el('canvas'); drawIcon(c, sp, gg, 5); w.append(c, legend(sp, d.l, v)); g.appendChild(w); } box.appendChild(g); }
+}
+/* 변이 하나의 비율이 변한 모습 */
+function lineFig(r, l, v, tEnd) {
+  const w = 440, h = 78, s = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, class: 'lf', role: 'img' }); const X = t => 4 + (w - 8) * t / r.T; let mx = .1; for (let t = 0; t <= tEnd; t++) if (r.Ns[t]) mx = Math.max(mx, r.cnt[l][v][t] / r.Ns[t]); const Y = p => h - 16 - (h - 24) * p / (mx * 1.1);
+  for (const q of r.recs) if (q.t0 < tEnd) svg('rect', { x: X(q.t0), y: 4, width: Math.max(2, X(q.t1 + 1) - X(q.t0)), height: h - 20, fill: 'rgba(232,245,233,.14)' }, s); let p = ''; for (let t = 0; t <= tEnd; t += (t + 2 > tEnd ? 1 : 2)) p += (p ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(r.Ns[t] ? r.cnt[l][v][t] / r.Ns[t] : 0).toFixed(1); svg('line', { x1: 4, x2: w - 4, y1: h - 16, y2: h - 16, stroke: 'rgba(149,213,178,.25)' }, s); svg('path', { d: p, fill: 'none', stroke: VCOL[v], 'stroke-width': 2 }, s);
+  const tx = (x, y, t, a) => { const e = svg('text', { x, y, class: 'lf-t', 'text-anchor': a || 'start' }, s); e.textContent = t; }; tx(4, h - 3, '시작'); tx(w - 4, h - 3, r.Y + '년', 'end'); if (tEnd < r.T * .97 && tEnd > r.T * .08) tx(X(tEnd), h - 3, yth(tEnd - 1), 'middle'); let k = 0, pk = 0; for (let t = 0; t <= tEnd; t++) { const q = r.Ns[t] ? r.cnt[l][v][t] / r.Ns[t] : 0; if (q > pk) { pk = q; k = t; } } tx(Math.max(14, Math.min(w - 34, X(k) + 5)), Math.max(11, Y(pk) + 2), pc(pk) + '%'); return s;
+}
+
+/* --- 조작 --- */
+function bindPlay() {
+  $('b-pause').onclick = togglePause; $('b-speed').onclick = () => { PL.speed = { 1: 2, 2: 4, 4: 1 }[PL.speed]; $('b-speed').textContent = '×' + PL.speed; }; $('b-skip').onclick = () => { if (PL.r && PL.st !== 'idle') toResult(); }; $('b-home').onclick = goHome; $('m-ok').onclick = nextModal; $('tab-vars').onclick = () => setTab('vars'); $('tab-feed').onclick = () => setTab('feed');
+  window.addEventListener('resize', () => { if (curScr === 'scr-play' && PL.r) { worldResize(); drawStrip(); } });
+  document.addEventListener('keydown', e => { if (curScr !== 'scr-play' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); if (PL.st === 'intro') $('intro-go').click(); else if (PL.st === 'modal') nextModal(); else if (PL.st === 'run') togglePause(); } });
+  document.addEventListener('visibilitychange', () => { PL.last = performance.now(); });
+}
+function togglePause() { if (PL.st !== 'run') return; PL.paused = !PL.paused; $('b-pause').textContent = PL.paused ? '이어 보기' : '일시정지'; $('paused').hidden = !PL.paused; }
+
+/* ===== ⑤ 결과 화면 ===== */
+function showResult(r) {
+  const root = $('res'), sp = r.sp, n = r.nar, N1 = r.Ns[r.T]; root.innerHTML = ''; tallySave(r); const V = (l, v) => sp.loci[l].vs[v];
+  const sec = (title, cls) => { const p = el('section', 'panel res-sec ' + (cls || '')); p.appendChild(el('div', 'pt', title)); const i = el('div', 'inner'); p.appendChild(i); root.appendChild(p); return i; };
+  /* 머리 */
+  const hd = el('div', 'res-head'), ic = el('canvas'); drawIcon(ic, sp, typical(sp), 5); const ht = el('div', 'res-ht'); ht.append(el('h1', 'res-name', sp.name), el('div', 'res-sub', r.plan.sc.n + ' · ' + r.N0 + sp.unit + '로 시작해 ' + r.Y + '년')); const sd = el('button', 'res-seed mono', '시드 ' + r.seed); sd.title = '눌러서 복사'; sd.onclick = () => copyText(r.seed, sd); hd.append(ic, ht, sd); root.appendChild(hd);
+  /* 요약과 기록 */
+  const two = el('div', 'res-two'); root.appendChild(two); const mk = (t) => { const p = el('section', 'panel'); p.appendChild(el('div', 'pt', t)); const i = el('div', 'inner'); p.appendChild(i); two.appendChild(p); return i; };
+  const a = mk('요약'); for (const s of n.summary) a.appendChild(el('p', 'sum', s));
+  const b = mk('기록표'), tb = el('table', 'rec'); b.appendChild(tb); const row = (k, items) => { const tr = el('tr'), td = el('td'); tr.append(el('th', '', k), td); if (!items.length) td.appendChild(el('div', 'dim', '없음')); for (const q of items) { const d = el('div', 'ri'); if (q.l != null) { const s = el('i', 'sq'); s.style.background = VCOL[q.v]; d.appendChild(s); } const x = el('div'); x.appendChild(el('b', '', q.t)); if (q.s) x.appendChild(el('small', '', q.s)); d.appendChild(x); td.appendChild(d); } tb.appendChild(tr); };
+  row('환경의 흐름', r.plan.env.filter(e => e.t < r.T).map((e, i) => ({ t: e.n, s: i ? yth(e.t) + '부터' : '시작할 때' })));
+  row('우세해진 변이', n.risen.slice(0, 3).map(x => ({ l: x.l, v: x.v, t: x.n + ' ' + pc(x.start) + '% → ' + pc(x.end) + '%', s: x.whyUp })));
+  row('사라진 변이', n.lost.filter(g => !g.fresh).map(g => ({ l: g.l, v: g.v, t: V(g.l, g.v).n, s: yth(g.t) + ' · ' + g.short })));
+  row('새로 나타난 변이', n.fresh.map(x => ({ l: x.l, v: x.v, t: x.n, s: yth(x.st - 1) + '에 나타남 · ' + (x.end > 0 ? r.Y + '년 뒤 ' + pc(x.end) + '%' : yth(x.gone.t) + '에 사라짐') }))); row('집단 크기', [{ t: r.N0 + sp.unit + ' → ' + N1 + sp.unit }]);
+  /* 눈여겨볼 장면 */
+  if (n.scenes.sel || n.scenes.luck) { const i = sec('눈여겨볼 장면', 'scenes'); const add = (q, cap) => { if (!q || !q.res) return; const d = el('div', 'scene'); const h = el('div', 'fh'); h.append(el('span', 'evcat', q.ev.cat), el('span', 'ft mono', tLab(q.t1 + 1))); d.append(el('div', 'sc-cap', cap), h, el('h3', '', q.res.title), el('p', '', q.res.body)); const f = el('div', 'm-fig'); buildFig(f, r, { kind: q.ev.k === 'luck' ? 'luck' : 'sel', rec: q, locs: q.res.locs }); d.appendChild(f); i.appendChild(d); }; add(n.scenes.sel, '변이에 따라 살아남은 비율이 달랐던 사건'); add(n.scenes.luck, '변이와 상관없이 살고 죽은 사건'); }
+  /* 집단 크기와 사건 */
+  { const i = sec('집단 크기와 일어난 일'); i.appendChild(popChart(r)); const ol = el('div', 'evl'); let k = 0; const items = n.dialogs.filter(d => d.kind !== 'env').map(d => ({ t: d.t, d })).concat(r.plan.env.filter((e, j) => j && e.t < r.T).map(e => ({ t: e.t, env: e }))).sort((x, y) => x.t - y.t); for (const q of items) { const d = el('div', 'ei'); const isEv = q.d && q.d.rec; d.append(el('span', 'en mono', isEv ? String(++k) : ''), el('span', 'ft mono', tLab(q.t + 1)), el('span', 'evcat', q.env ? '환경' : q.d.cat), el('span', 'et', q.env ? q.env.tt : (isEv && q.d.kind === 'sel' ? q.d.rec.ev.n + ': ' + q.d.title : q.d.title))); if (isEv) d.classList.add('big'); ol.appendChild(d); } i.appendChild(ol); }
+  /* 변이마다의 역사 */
+  { const i = sec('변이마다의 역사', 'hist'); for (const q of n.vars) { const g = el('div', 'hl'); g.appendChild(el('h3', '', sp.loci[q.l].n)); g.appendChild(areaChart(r, q.l)); const cs = el('div', 'vcs'); for (const x of q.vs) cs.appendChild(varCard(r, x)); g.appendChild(cs); i.appendChild(g); } }
+  /* 지금까지 */
+  buildTally(sec('지금까지 살펴본 시나리오'));
+  /* 버튼 */
+  const bt = el('div', 'res-btns'), B = (t, cls, fn) => { const e = el('button', cls, t); if (cls === 'btn-primary') { e.appendChild(document.createTextNode(' ')); e.appendChild(el('span', 'arr', '→')); } e.onclick = fn; bt.appendChild(e); };
+  B('같은 종, 다른 시나리오', 'btn-primary', () => startRun(sp.id, otherSeed(r), r.N0, r.Y)); B('다른 종 선택', 'btn-primary', goSpecies); B('같은 시드로 다시 보기', 'btn-sub', () => startRun(sp.id, r.seed, r.N0, r.Y)); B('처음으로', 'btn-sub', goHome); root.appendChild(bt);
+  showScreen('scr-result'); $('scr-result').scrollTop = 0;
+}
+/* 아직 보지 않은 시나리오가 나오는 시드를 고른다 */
+function otherSeed(r) { const seen = {}; for (const q of Object.values(tallyLoad())) if (q.sp === r.sp.id) seen[q.sc] = (seen[q.sc] || 0) + 1; let best = null, bn = 1e9; for (let k = 0; k < 60; k++) { const s = randomSeed(), id = makePlan(r.sp, s, 1200).sc.id; if (id === r.plan.sc.id) continue; const c = seen[id] || 0; if (c < bn) { bn = c; best = s; } if (!c) break; } return best || randomSeed(); }
+
+/* --- 변이 카드 --- */
+function varCard(r, x) {
+  const sp = r.sp, c = el('article', 'vc' + (x.end === 0 ? ' gone' : '')), h = el('div', 'vc-h'), s = el('i', 'sq'); s.style.background = VCOL[x.v]; h.append(s, el('h4', '', x.n), el('span', 'fate f-' + ({ 사라짐: 'x', '나타났다 사라짐': 'x', 우세해짐: 'u', 늘어남: 'u', '모두가 가짐': 'u', 줄어듦: 'd', '새로 나타남': 'n' }[x.fate] || 'e'), x.fate)); c.appendChild(h); c.appendChild(el('div', 'vc-p mono', (x.fresh ? '처음에는 없음' : '처음 ' + pc(x.start) + '%') + ' → ' + r.Y + '년 뒤 ' + (x.end ? pc(x.end) + '%' : '0%'))); c.appendChild(el('p', 'vc-s', x.text));
+  const L = (t, a) => { if (!a.length) return; const d = el('dl', 'vc-e'); d.appendChild(el('dt', '', t)); for (const q of a) { const dd = el('dd'); dd.append(el('b', '', q.env), document.createTextNode(' ' + q.why)); dd.appendChild(el('small', '', q.met ? (q.n ? '이번에 ' + q.n + '번 겪었습니다.' : '이번에 오래 이어진 환경입니다.') : '이번에는 겪지 않은 환경입니다.')); d.appendChild(dd); } c.appendChild(d); }; L('유리한 환경', x.good); L('불리한 환경', x.bad);
+  if (x.neutral) c.appendChild(el('p', 'vc-n', Object.keys(sp.loci[x.l].r).length ? '환경이 어느 쪽으로 바뀌어도 크게 유리하거나 불리하지 않은 변이입니다.' : '환경에 따라 유리하거나 불리해지지 않는 변이입니다. 비율이 달라졌다면 우연히 달라진 것입니다.')); return c;
+}
+
+/* --- 그래프 --- */
+function xAxis(s, r, X, y, h) { const st = r.Y <= 60 ? 10 : (r.Y <= 120 ? 20 : 50); for (let q = 0; q <= r.Y; q += st) { const px = X(q * 12); svg('line', { x1: px, x2: px, y1: y, y2: y + h, stroke: 'rgba(149,213,178,.12)' }, s); const t = svg('text', { x: px, y: y + h + 14, class: 'ax', 'text-anchor': q === 0 ? 'start' : (q >= r.Y ? 'end' : 'middle') }, s); t.textContent = q ? q + '년' : '시작'; } }
+function hover(box, s, r, X0, X1, fn) { const tip = el('div', 'tip'); tip.hidden = true; box.appendChild(tip); const ln = svg('line', { y1: 18, y2: 10, stroke: '#E8F5E9', 'stroke-opacity': .5, visibility: 'hidden' }, s); const mv = e => { const b = s.getBoundingClientRect(), k = b.width / s.viewBox.baseVal.width, x = (e.clientX - b.left) / k; const t = Math.round(Math.max(0, Math.min(1, (x - X0) / (X1 - X0))) * r.T); ln.setAttribute('x1', X0 + (X1 - X0) * t / r.T); ln.setAttribute('x2', X0 + (X1 - X0) * t / r.T); ln.setAttribute('y2', s.dataset.b); ln.setAttribute('visibility', 'visible'); tip.innerHTML = ''; tip.appendChild(el('div', 'mono', tLab(t))); fn(t, tip); tip.hidden = false; const px = e.clientX - b.left; tip.style.left = Math.min(b.width - tip.offsetWidth - 4, Math.max(0, px + 12)) + 'px'; tip.style.top = '20px'; }; s.addEventListener('pointermove', mv); s.addEventListener('pointerdown', mv); s.addEventListener('pointerleave', () => { tip.hidden = true; ln.setAttribute('visibility', 'hidden'); }); }
+function marks(s, r, X, y, h) { let k = 0; for (const q of r.recs) { if (q.NA == null) continue; k++; const x = X(q.t0), w = Math.max(2, X(q.t1 + 1) - x); svg('rect', { x, y, width: w, height: h, fill: 'rgba(12,23,18,.34)' }, s); svg('line', { x1: x, x2: x, y1: y - 3, y2: y + h, stroke: 'rgba(232,245,233,.45)', 'stroke-dasharray': '2 3' }, s); const t = svg('text', { x, y: y - 6, class: 'ax mkn', 'text-anchor': 'middle' }, s); t.textContent = k; } }
+function areaChart(r, l) {
+  const w = 900, h = 190, y0 = 18, H = 144, box = el('div', 'chart'), s = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': r.sp.loci[l].n + ' 변이 비율의 변화' }); box.appendChild(s); s.dataset.b = y0 + H; const X = t => 40 + (w - 52) * t / r.T, vs = r.sp.loci[l].vs, st = Math.max(1, Math.round(r.T / 400)); const cum = new Float64Array(Math.floor(r.T / st) + 2); const ts = []; for (let t = 0; t <= r.T; t += st) ts.push(t); if (ts[ts.length - 1] !== r.T) ts.push(r.T);
+  vs.forEach((v, j) => { let up = '', dn = ''; ts.forEach((t, i) => { const a = cum[i], p = r.Ns[t] ? r.cnt[l][j][t] / r.Ns[t] : 0; cum[i] = a + p; up += (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + (y0 + H * (1 - a - p)).toFixed(1); dn = 'L' + X(t).toFixed(1) + ' ' + (y0 + H * (1 - a)).toFixed(1) + dn; }); svg('path', { d: up + dn + 'Z', fill: VCOL[j], stroke: '#11211A', 'stroke-width': 1.4 }, s); });
+  for (const p of [0, 50, 100]) { const y = y0 + H * (1 - p / 100); const t = svg('text', { x: 34, y: y + 4, class: 'ax', 'text-anchor': 'end' }, s); t.textContent = p + '%'; } xAxis(s, r, X, y0, H); marks(s, r, X, y0, H);
+  hover(box, s, r, 40, w - 12, (t, tip) => vs.forEach((v, j) => { const c = r.cnt[l][j][t]; if (!c) return; const d = el('div', 'tr'); const q = el('i', 'sq'); q.style.background = VCOL[j]; d.append(q, el('span', '', v.n), el('b', 'mono', pc(c / r.Ns[t]) + '%')); tip.appendChild(d); })); return box;
+}
+function popChart(r) {
+  const w = 900, h = 180, y0 = 18, H = 134, box = el('div', 'chart'), s = svg('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': '집단 크기의 변화' }); box.appendChild(s); s.dataset.b = y0 + H; const X = t => 40 + (w - 52) * t / r.T; let mx = 0; for (let t = 0; t <= r.T; t++) mx = Math.max(mx, r.Ns[t]); const top = Math.ceil(mx * 1.08 / 50) * 50, Y = n => y0 + H * (1 - n / top); const q = top <= 150 ? 50 : (top <= 300 ? 100 : 200); for (let n = 0; n <= top; n += q) { svg('line', { x1: 40, x2: w - 12, y1: Y(n), y2: Y(n), stroke: 'rgba(149,213,178,.12)' }, s); const t = svg('text', { x: 34, y: Y(n) + 4, class: 'ax', 'text-anchor': 'end' }, s); t.textContent = n; } xAxis(s, r, X, y0, H); marks(s, r, X, y0, H); let p = ''; for (let t = 0; t <= r.T; t++) p += (t ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(r.Ns[t]).toFixed(1); svg('path', { d: p, fill: 'none', stroke: '#95D5B2', 'stroke-width': 2 }, s); hover(box, s, r, 40, w - 12, (t, tip) => tip.appendChild(el('div', '', r.Ns[t] + r.sp.unit))); return box;
+}
+
+/* --- 지금까지 살펴본 시나리오 (이 기기에만 저장) --- */
+const TKEY = 'lifechange.tally.v2'; let tallyMem = {};
+function tallyLoad() { try { const s = localStorage.getItem(TKEY); if (s) tallyMem = JSON.parse(s); } catch (e) { } return tallyMem; }
+function tallySave(r) { const T = tallyLoad(), k = [r.sp.id, r.seed, r.N0, r.Y].join('-'); T[k] = { sp: r.sp.id, seed: r.seed, N: r.N0, Y: r.Y, sc: r.plan.sc.id, at: (T[k] && T[k].at) || Date.now(), up: r.nar.risen.slice(0, 2).map(x => x.n), lost: r.nar.lost.map(g => [r.sp.loci[g.l].vs[g.v].n, g.type]) }; tallyMem = T; try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch (e) { } }
+function buildTally(box) {
+  const T = tallyLoad(), all = Object.values(T), c = { sel: 0, luck: 0, mix: 0, chance: 0, new: 0 }; all.forEach(q => q.lost.forEach(g => { c[g[1]]++; })); const tot = c.sel + c.luck + c.mix + c.chance + c.new; const top = el('div', 'tl-top'); const st = (n, t) => { const d = el('div'); d.append(el('b', 'mono', String(n)), el('span', '', t)); top.appendChild(d); }; st(all.length, '살펴본 시나리오'); st(tot, '사라진 변이'); st(c.sel, '환경에 맞지 않아 사라짐'); st(c.mix, '환경과 재해가 겹쳐 사라짐'); st(c.luck + c.chance + c.new, '우연히 사라짐'); box.appendChild(top);
+  for (const sp of DATA.species) { const a = all.filter(q => q.sp === sp.id).sort((x, y) => x.at - y.at); if (!a.length) continue; const g = el('div', 'tl-sp'); g.appendChild(el('h4', '', sp.name)); for (const q of a) { const sc = sp.sc.find(x => x.id === q.sc), d = el('div', 'tl-r'), b = el('button', 'mono', q.seed); b.title = '이 시드로 다시 보기'; b.onclick = () => startRun(q.sp, q.seed, q.N, q.Y); d.append(b, el('span', '', (sc ? sc.n : '') + ' (' + q.N + sp.unit + ', ' + q.Y + '년)'), el('small', '', (q.up.length ? '우세: ' + q.up.join(', ') : '') + (q.up.length && q.lost.length ? ' / ' : '') + (q.lost.length ? '사라짐: ' + q.lost.map(x => x[0]).join(', ') : ''))); g.appendChild(d); } box.appendChild(g); }
+}
+boot();
+</script>
+</body>
+</html>
